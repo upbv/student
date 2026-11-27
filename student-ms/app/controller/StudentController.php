@@ -4,6 +4,7 @@ namespace app\controller;
 
 use app\model\Admin;
 use app\model\AdminRole;
+use app\model\Department;
 use app\model\Role;
 use app\model\SchoolClass;
 use app\model\Student;
@@ -24,9 +25,13 @@ class StudentController
      */
     public function index()
     {
+        $classes = SchoolClass::order('id', 'asc')->select();
+
         return view('student/index', [
-            'title'    => '学生管理系统 - 学生管理',
-            'classes'  => SchoolClass::order('id', 'asc')->select(),
+            'title'        => '学生管理系统 - 学生管理',
+            'classes'      => $classes,
+            'classes_json' => json_encode($classes->toArray(), JSON_UNESCAPED_UNICODE),
+            'departments'  => Department::order('id', 'asc')->select(),
         ]);
     }
 
@@ -39,6 +44,7 @@ class StudentController
         $limit   = min(100, max(1, (int) $request->param('limit', 15)));
         $keyword = trim((string) $request->param('keyword', ''));
         $classId = (int) $request->param('class_id', 0);
+        $departmentId = (int) $request->param('department_id', 0);
         $status  = $request->param('status', '');
         $gender  = $request->param('gender', '');
 
@@ -54,6 +60,10 @@ class StudentController
         if ($classId > 0) {
             $query->where('class_id', $classId);
         }
+        if ($departmentId > 0) {
+            $classIds = SchoolClass::where('department_id', $departmentId)->column('id');
+            $query->whereIn('class_id', $classIds ?: [0]);
+        }
         if ($status !== '' && $status !== null) {
             $query->where('status', (int) $status);
         }
@@ -64,13 +74,21 @@ class StudentController
         $total = (clone $query)->count();
         $list  = $query->page($page, $limit)->select();
 
-        $classMap = SchoolClass::column('name', 'id');
+        $classMap     = SchoolClass::column('name', 'id');
+        $classDeptMap = SchoolClass::column('department_id', 'id');
+        $deptMap      = Department::column('name', 'id');
+
         $data = [];
         foreach ($list as $item) {
             $row = $item->toArray();
             $row['gender_text'] = $item->gender_text;
             $row['status_text'] = $item->status_text;
             $row['class_name']  = $classMap[$item->class_id] ?? '未分班';
+
+            $deptId = (int) ($classDeptMap[$item->class_id] ?? 0);
+            $row['department_id']   = $deptId;
+            $row['department_name'] = $deptMap[$deptId] ?? '未设置';
+
             $data[] = $row;
         }
 
@@ -120,7 +138,11 @@ class StudentController
         $row = $student->toArray();
         $row['gender_text'] = $student->gender_text;
         $row['status_text'] = $student->status_text;
-        $row['class_name']  = SchoolClass::where('id', $student->class_id)->value('name') ?: '未分班';
+        $class = SchoolClass::find($student->class_id);
+        $row['class_name'] = $class->name ?? '未分班';
+        $row['department_name'] = $class
+            ? (Department::where('id', $class->department_id)->value('name') ?: '未设置')
+            : '未设置';
 
         $row['courses'] = \app\model\SelectCourse::alias('sc')
             ->join('ms_course c', 'c.id = sc.course_id')
@@ -306,6 +328,7 @@ class StudentController
     {
         $keyword = trim((string) $request->param('keyword', ''));
         $classId = (int) $request->param('class_id', 0);
+        $departmentId = (int) $request->param('department_id', 0);
 
         $query = Student::order('student_no', 'asc');
         if ($keyword !== '') {
@@ -317,9 +340,15 @@ class StudentController
         if ($classId > 0) {
             $query->where('class_id', $classId);
         }
+        if ($departmentId > 0) {
+            $classIds = SchoolClass::where('department_id', $departmentId)->column('id');
+            $query->whereIn('class_id', $classIds ?: [0]);
+        }
 
         $list  = $query->select();
-        $classMap = SchoolClass::column('name', 'id');
+        $classMap     = SchoolClass::column('name', 'id');
+        $classDeptMap = SchoolClass::column('department_id', 'id');
+        $deptMap      = Department::column('name', 'id');
 
         $filename = 'student_' . date('YmdHis') . '.csv';
         header('Content-Type: text/csv; charset=utf-8');
@@ -327,13 +356,14 @@ class StudentController
 
         $output = fopen('php://output', 'w');
         fwrite($output, "\xEF\xBB\xBF");
-        fputcsv($output, ['学号', '姓名', '性别', '班级', '联系电话', '邮箱', '入学日期', '学籍状态']);
+        fputcsv($output, ['学号', '姓名', '性别', '院系', '班级', '联系电话', '邮箱', '入学日期', '学籍状态']);
 
         foreach ($list as $item) {
             fputcsv($output, [
                 $item->student_no,
                 $item->name,
                 $item->gender_text,
+                $deptMap[(int) ($classDeptMap[$item->class_id] ?? 0)] ?? '未设置',
                 $classMap[$item->class_id] ?? '未分班',
                 $item->phone,
                 $item->email,

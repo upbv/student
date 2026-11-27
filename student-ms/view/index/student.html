@@ -21,7 +21,7 @@
             <span class="user-avatar" id="myAvatar">-</span>
             <div class="my-profile-text">
                 <div class="name"><span id="myName">-</span><small id="myStatus"></small></div>
-                <div class="meta">学号 <b id="myNo">-</b>　·　班级 <b id="myClass">-</b>　·　联系电话 <b id="myPhone">-</b></div>
+                <div class="meta">学号 <b id="myNo">-</b>　·　学院 <b id="myDept">-</b>　·　班级 <b id="myClass">-</b>　·　联系电话 <b id="myPhone">-</b></div>
             </div>
             <a class="layui-btn layui-btn-sm" href="javascript:;" data-open="/myselect">选课中心</a>
             <a class="layui-btn layui-btn-sm layui-btn-normal" href="javascript:;" data-open="/myleave">申请请假</a>
@@ -141,6 +141,7 @@ layui.use(['layer'], function () {
         $('#myName').text(p.name || '-');
         $('#myStatus').text(p.status_text || '');
         $('#myNo').text(p.student_no || '-');
+        $('#myDept').text(p.department_name || '-');
         $('#myClass').text(p.class_name || '-');
         $('#myPhone').text(p.phone || '-');
 

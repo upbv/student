@@ -215,6 +215,7 @@ class IndexController
 
         $student = \app\model\Student::find($studentId);
         $class   = $student ? \app\model\SchoolClass::find($student->class_id) : null;
+        $dept    = $class ? \app\model\Department::find($class->department_id) : null;
 
         $records = \app\model\SelectCourse::alias('sc')
             ->join('ms_course c', 'c.id = sc.course_id')
@@ -279,6 +280,7 @@ class IndexController
                 'name'        => $student->name ?? '',
                 'student_no'  => $student->student_no ?? '',
                 'class_name'  => $class->name ?? '未分班',
+                'department_name' => $dept->name ?? '未设置',
                 'status_text' => $student ? $student->status_text : '',
                 'phone'       => $student->phone ?? '',
             ],

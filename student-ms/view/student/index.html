@@ -29,6 +29,19 @@
                 </div>
                 <div class="layui-col-md3">
                     <div class="layui-form-item">
+                        <label class="layui-form-label">所属院系</label>
+                        <div class="layui-input-inline" style="width:160px;">
+                            <select name="department_id">
+                                <option value="">全部院系</option>
+                                {volist name="departments" id="vo"}
+                                <option value="{$vo.id}">{$vo.name}</option>
+                                {/volist}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md3">
+                    <div class="layui-form-item">
                         <label class="layui-form-label">所属班级</label>
                         <div class="layui-input-inline" style="width:150px;">
                             <select name="class_id" id="classSelect">
@@ -97,6 +110,7 @@
                 <th field="student_no">学号</th>
                 <th field="name">姓名</th>
                 <th field="gender_text">性别</th>
+                <th field="department_name" style="width:160px;">院系</th>
                 <th field="class_name">班级</th>
                 <th field="phone">联系电话</th>
                 <th field="status_text">学籍状态</th>
@@ -154,12 +168,25 @@
             </div>
             <div class="layui-col-md6">
                 <div class="layui-form-item">
+                    <label class="layui-form-label">所属院系</label>
+                    <div class="layui-input-block">
+                        <select id="formDept" lay-filter="formDept">
+                            <option value="">全部院系</option>
+                            {volist name="departments" id="vo"}
+                            <option value="{$vo.id}">{$vo.name}</option>
+                            {/volist}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
                     <label class="layui-form-label">所属班级</label>
                     <div class="layui-input-block">
-                        <select name="class_id" lay-verify="required" lay-required>
+                        <select name="class_id" id="formClass" lay-verify="required" lay-required>
                             <option value="">请选择班级</option>
                             {volist name="classes" id="vo"}
-                            <option value="{$vo.id}">{$vo.name}</option>
+                            <option value="{$vo.id}" data-dept="{$vo.department_id}">{$vo.name}</option>
                             {/volist}
                         </select>
                     </div>
@@ -237,8 +264,29 @@
 <script src="/static/layui/jquery.min.js"></script>
 <script src="/static/layui/layui.js"></script>
 <script>
+var CLASS_LIST = {$classes_json|raw};
+
 layui.use(['form', 'layer', 'laypage'], function () {
     var form = layui.form, layer = layui.layer, laypage = layui.laypage, $ = layui.$;
+
+    // 按院系重建班级下拉
+    function fillClassOptions(deptId, selectedId) {
+        var html = '<option value="">请选择班级</option>';
+        CLASS_LIST.forEach(function (c) {
+            if (!deptId || String(c.department_id) === String(deptId)) {
+                html += '<option value="' + c.id + '">' + c.name + '</option>';
+            }
+        });
+        $('#editForm [name=class_id]').html(html);
+        if (selectedId) {
+            $('#editForm [name=class_id]').val(selectedId);
+        }
+        form.render('select', 'editForm');
+    }
+
+    form.on('select(formDept)', function (data) {
+        fillClassOptions(data.value, '');
+    });
     var page = 1, limit = 15, currentData = [];
 
     // 渲染表格
@@ -246,7 +294,7 @@ layui.use(['form', 'layer', 'laypage'], function () {
         currentData = list;
         var html = '';
         if (!list.length) {
-            html = '<tr><td colspan="8" class="empty-tip"><i class="layui-icon layui-icon-face-surprised"></i><br>暂无符合条件的学生数据</td></tr>';
+            html = '<tr><td colspan="9" class="empty-tip"><i class="layui-icon layui-icon-face-surprised"></i><br>暂无符合条件的学生数据</td></tr>';
         }
         list.forEach(function (item, index) {
             html += '<tr>' +
@@ -254,6 +302,7 @@ layui.use(['form', 'layer', 'laypage'], function () {
                 '<td>' + item.student_no + '</td>' +
                 '<td>' + item.name + '</td>' +
                 '<td>' + item.gender_text + '</td>' +
+                '<td>' + item.department_name + '</td>' +
                 '<td>' + item.class_name + '</td>' +
                 '<td>' + (item.phone || '-') + '</td>' +
                 '<td>' + item.status_text + '</td>' +
@@ -334,7 +383,7 @@ layui.use(['form', 'layer', 'laypage'], function () {
                 type: 1,
                 title: '编辑学生',
                 content: $('#editLayer').html(),
-                area: ['760px', '560px'],
+                area: ['760px', '620px'],
                 success: function () {
                     form.render(null, 'editForm');
                     $('#fieldId').val(row.id);
@@ -345,10 +394,11 @@ layui.use(['form', 'layer', 'laypage'], function () {
                     $('#editForm [name=phone]').val(row.phone);
                     $('#editForm [name=email]').val(row.email);
                     $('#editForm [name=address]').val(row.address);
-                    $('#editForm [name=class_id]').val(row.class_id);
                     $('#editForm [name=enroll_date]').val(row.enroll_date ? String(row.enroll_date).substring(0, 10) : '');
                     $('#editForm [name=status]').val(row.status);
                     $('#editForm [name=remark]').val(row.remark);
+                    $('#editForm #formDept').val(row.department_id || '');
+                    fillClassOptions(row.department_id || '', row.class_id);
                     form.render(null, 'editForm');
                 }
             });
@@ -377,12 +427,13 @@ layui.use(['form', 'layer', 'laypage'], function () {
                 html += '<th style="width:100px;">姓名</th><td>' + d.name + '</td></tr>';
                 html += '<tr><th>性别</th><td>' + d.gender_text + '</td>';
                 html += '<th>出生日期</th><td>' + (d.birthday || '-') + '</td></tr>';
-                html += '<tr><th>班级</th><td>' + d.class_name + '</td>';
-                html += '<th>入学日期</th><td>' + (d.enroll_date || '-') + '</td></tr>';
+                html += '<tr><th>院系</th><td>' + (d.department_name || '未设置') + '</td>';
+                html += '<th>班级</th><td>' + d.class_name + '</td></tr>';
+                html += '<tr><th>入学日期</th><td>' + (d.enroll_date || '-') + '</td>';
+                html += '<th>学籍状态</th><td>' + d.status_text + '</td></tr>';
                 html += '<tr><th>联系电话</th><td>' + (d.phone || '-') + '</td>';
                 html += '<th>邮箱</th><td>' + (d.email || '-') + '</td></tr>';
-                html += '<tr><th>学籍状态</th><td>' + d.status_text + '</td>';
-                html += '<th>家庭住址</th><td>' + (d.address || '-') + '</td></tr>';
+                html += '<tr><th>家庭住址</th><td colspan="3">' + (d.address || '-') + '</td></tr>';
                 html += '</tbody></table></div>';
 
                 html += '<div style="font-size:13px;color:#495468;font-weight:600;margin:16px 0 8px;">选课与成绩</div>';
