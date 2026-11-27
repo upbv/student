@@ -16,12 +16,18 @@ class LoginController
      */
     public function index(Request $request)
     {
+        // 已登录时仍显示登录页，便于直接切换账号；页面上会提示当前登录用户
+        $current = null;
         if (AuthService::id() > 0) {
-            return redirect('/');
+            $current = [
+                'nickname' => (string) \think\facade\Session::get('nickname', ''),
+                'username' => (string) \think\facade\Session::get('username', ''),
+            ];
         }
 
         return view('login/index', [
-            'title' => '学生管理系统 - 用户登录',
+            'title'   => '学生管理系统 - 用户登录',
+            'current' => $current,
         ]);
     }
 
