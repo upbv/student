@@ -47,6 +47,11 @@ layui.use(['layer'], function () {
         $.get('/myselect/list', function (res) {
             if (res.code !== 0) { layer.msg('数据加载失败', {icon: 2}); return; }
 
+            if (res.bound === false) {
+                $('#tableBody').html('<tr><td colspan="8" class="empty-tip">当前账号未绑定学生信息，请联系管理员在「账号管理」中关联学生后再使用选课功能</td></tr>');
+                return;
+            }
+
             var html = '';
             if (!res.data.length) {
                 html = '<tr><td colspan="8" class="empty-tip">当前没有开放选课的课程</td></tr>';

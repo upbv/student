@@ -28,6 +28,14 @@ class MyController
         return json(['code' => 0, 'count' => 0, 'data' => []]);
     }
 
+    /**
+     * 当前账号未绑定学生记录
+     */
+    protected function unboundList()
+    {
+        return json(['code' => 0, 'bound' => false, 'count' => 0, 'data' => []]);
+    }
+
     /* ==================== 选课中心 ==================== */
 
     public function courses()
@@ -44,7 +52,7 @@ class MyController
     {
         $studentId = $this->studentId();
         if ($studentId < 1) {
-            return $this->emptyList();
+            return $this->unboundList();
         }
 
         $courses = Course::where('is_open', 1)
@@ -197,7 +205,7 @@ class MyController
     {
         $studentId = $this->studentId();
         if ($studentId < 1) {
-            return json(['code' => 1, 'data' => ['list' => [], 'stats' => [
+            return json(['code' => 1, 'bound' => false, 'data' => ['list' => [], 'stats' => [
                 'courseCount' => 0, 'creditTotal' => 0, 'avgScore' => '-',
             ]]]);
         }
@@ -265,7 +273,7 @@ class MyController
     {
         $studentId = $this->studentId();
         if ($studentId < 1) {
-            return $this->emptyList();
+            return $this->unboundList();
         }
 
         $list = Leave::where('student_id', $studentId)
@@ -340,7 +348,7 @@ class MyController
     {
         $studentId = $this->studentId();
         if ($studentId < 1) {
-            return $this->emptyList();
+            return $this->unboundList();
         }
 
         $list = Aid::where('student_id', $studentId)

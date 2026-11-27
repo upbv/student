@@ -56,6 +56,10 @@ layui.use(['layer'], function () {
 
     $.get('/mygrade/list', function (res) {
         if (res.code !== 1) { layer.msg('数据加载失败', {icon: 2}); return; }
+        if (res.bound === false) {
+            $('#tableBody').html('<tr><td colspan="7" class="empty-tip">当前账号未绑定学生信息，请联系管理员在「账号管理」中关联学生</td></tr>');
+            return;
+        }
         var d = res.data, s = d.stats;
         $('#statCourse').text(s.courseCount);
         $('#statCredit').text(s.creditTotal);
