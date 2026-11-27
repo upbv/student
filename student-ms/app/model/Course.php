@@ -32,6 +32,14 @@ class Course extends Model
     const TYPE_PUBLIC   = 3;
 
     /**
+     * 获取器：是否开放选课
+     */
+    public function getIsOpenTextAttr($value, $data)
+    {
+        return (int) ($data['is_open'] ?? 0) === 1 ? '开放' : '关闭';
+    }
+
+    /**
      * 获取器：课程类型文字
      */
     public function getCourseTypeTextAttr($value, $data)

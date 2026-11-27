@@ -3,9 +3,11 @@
 namespace app\controller;
 
 use app\model\Aid;
+use app\model\Course;
 use app\model\Leave;
 use app\model\SelectCourse;
 use app\service\AuthService;
+use think\facade\Db;
 use think\Request;
 
 /**
@@ -24,6 +26,162 @@ class MyController
     protected function emptyList()
     {
         return json(['code' => 0, 'count' => 0, 'data' => []]);
+    }
+
+    /* ==================== 选课中心 ==================== */
+
+    public function courses()
+    {
+        return view('my/courses', [
+            'title' => '学生管理系统 - 选课中心',
+        ]);
+    }
+
+    /**
+     * 开放选课的课程列表（含本人选课状态）
+     */
+    public function courseList()
+    {
+        $studentId = $this->studentId();
+        if ($studentId < 1) {
+            return $this->emptyList();
+        }
+
+        $courses = Course::where('is_open', 1)
+            ->where('status', 1)
+            ->order('id', 'asc')
+            ->select();
+
+        $ids = [];
+        foreach ($courses as $course) {
+            $ids[] = $course->id;
+        }
+        if (empty($ids)) {
+            return json(['code' => 0, 'count' => 0, 'data' => []]);
+        }
+
+        // 每门课程已选人数
+        $countMap = [];
+        $rows = SelectCourse::whereIn('course_id', $ids)
+            ->where('status', 1)
+            ->field('course_id, COUNT(*) AS num')
+            ->group('course_id')
+            ->select();
+        foreach ($rows as $row) {
+            $countMap[(int) $row->course_id] = (int) $row->num;
+        }
+
+        // 本人选课记录
+        $mine = [];
+        foreach (SelectCourse::where('student_id', $studentId)->whereIn('course_id', $ids)->select() as $record) {
+            $mine[(int) $record->course_id] = $record;
+        }
+
+        $teacherMap = \app\model\Teacher::column('name', 'id');
+
+        $data = [];
+        foreach ($courses as $course) {
+            $selected = $countMap[(int) $course->id] ?? 0;
+            $record   = $mine[(int) $course->id] ?? null;
+            $myStatus = $record && (int) $record->status === 1 ? 1 : 0;
+            $full     = (int) $course->max_num > 0 && $selected >= (int) $course->max_num;
+
+            $data[] = [
+                'course_id'      => $course->id,
+                'course_no'      => $course->course_no,
+                'name'           => $course->name,
+                'credit'         => $course->credit,
+                'semester'       => $course->semester,
+                'teacher_name'   => $teacherMap[$course->teacher_id] ?? '未指定',
+                'max_num'        => (int) $course->max_num,
+                'selected_count' => $selected,
+                'my_status'      => $myStatus,
+                'record_id'      => $record ? (int) $record->id : 0,
+                'my_score'       => $record ? $record->score : null,
+                'full'           => $full,
+            ];
+        }
+
+        return json(['code' => 0, 'count' => count($data), 'data' => $data]);
+    }
+
+    /**
+     * 学生自主选课（容量校验 + 行锁，避免超选）
+     */
+    public function courseSelect(Request $request)
+    {
+        $studentId = $this->studentId();
+        if ($studentId < 1) {
+            return json(['code' => 0, 'msg' => '当前账号未绑定学生信息，无法选课']);
+        }
+
+        $courseId = (int) $request->post('course_id', 0);
+        if ($courseId < 1) {
+            return json(['code' => 0, 'msg' => '请选择课程']);
+        }
+
+        try {
+            Db::transaction(function () use ($studentId, $courseId) {
+                $course = Course::where('id', $courseId)->lock(true)->find();
+                if (!$course || (int) $course->status !== 1 || (int) $course->is_open !== 1) {
+                    throw new \Exception('该课程未开放选课');
+                }
+
+                $exist = SelectCourse::where('student_id', $studentId)
+                    ->where('course_id', $courseId)
+                    ->find();
+                if ($exist && (int) $exist->status === 1) {
+                    throw new \Exception('你已选过该课程');
+                }
+
+                $count = SelectCourse::where('course_id', $courseId)->where('status', 1)->count();
+                if ((int) $course->max_num > 0 && $count >= (int) $course->max_num) {
+                    throw new \Exception('该课程选课人数已满');
+                }
+
+                if ($exist) {
+                    $exist->save(['status' => 1, 'semester' => $course->semester]);
+                } else {
+                    SelectCourse::create([
+                        'student_id' => $studentId,
+                        'course_id'  => $courseId,
+                        'semester'   => $course->semester,
+                        'status'     => 1,
+                    ]);
+                }
+            });
+        } catch (\Exception $e) {
+            return json(['code' => 0, 'msg' => $e->getMessage()]);
+        }
+
+        return json(['code' => 1, 'msg' => '选课成功']);
+    }
+
+    /**
+     * 学生自主退课（已有成绩的课程不允许退课）
+     */
+    public function courseDrop(Request $request)
+    {
+        $studentId = $this->studentId();
+        if ($studentId < 1) {
+            return json(['code' => 0, 'msg' => '当前账号未绑定学生信息']);
+        }
+
+        $id = (int) $request->post('id', 0);
+        $record = SelectCourse::find($id);
+        if (!$record || (int) $record->student_id !== $studentId) {
+            return json(['code' => 0, 'msg' => '选课记录不存在']);
+        }
+        if ((int) $record->status === 0) {
+            return json(['code' => 0, 'msg' => '该课程已退选']);
+        }
+        if ($record->score !== null) {
+            return json(['code' => 0, 'msg' => '该课程已有成绩，不能退课']);
+        }
+
+        $record->save(['status' => 0]);
+
+        return json(['code' => 1, 'msg' => '退课成功']);
     }
 
     /* ==================== 我的成绩 ==================== */

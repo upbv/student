@@ -103,6 +103,7 @@ Route::post('course/delete', 'course/delete')->name('course_delete');
 Route::get('select', 'select/index')->name('select_page');
 Route::get('select/list', 'select/lists')->name('select_list');
 Route::post('select/save', 'select/save')->name('select_save');
+Route::post('select/batchClass', 'select/batchClass')->name('select_batch_class');
 Route::post('select/delete', 'select/delete')->name('select_delete');
 
 Route::get('score', 'score/index')->name('score_page');
@@ -130,6 +131,11 @@ Route::post('aid/delete', 'aid/delete')->name('aid_delete');
 // ---------------------------------------------------------------------------
 // 学生自助
 // ---------------------------------------------------------------------------
+Route::get('myselect', 'my/courses')->name('myselect_page');
+Route::get('myselect/list', 'my/courseList')->name('myselect_list');
+Route::post('myselect/save', 'my/courseSelect')->name('myselect_save');
+Route::post('myselect/delete', 'my/courseDrop')->name('myselect_delete');
+
 Route::get('mygrade', 'my/grade')->name('mygrade_page');
 Route::get('mygrade/list', 'my/gradeList')->name('mygrade_list');
 Route::get('myleave', 'my/leave')->name('myleave_page');

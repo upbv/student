@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>选课中心</title>
+    <link rel="stylesheet" href="/static/layui/css/layui.css">
+    <link rel="stylesheet" href="/static/layui/admin.css">
+</head>
+<body>
+<div class="page-box">
+
+    <div class="page-head">
+        <span class="title">选课中心</span>
+        <span class="breadcrumb"><span>首页</span><span class="sep">/</span><span>学生服务</span><span class="sep">/</span><em>选课中心</em></span>
+    </div>
+
+    <div class="table-box">
+        <div class="tool-bar">
+            <span style="font-size:12px;color:#9C988F;">列出当前开放选课的课程，选课人数达到上限后不可再选；已有成绩的课程不能退课。</span>
+        </div>
+        <table class="layui-table" lay-size="sm" style="margin-top:6px;">
+            <thead>
+            <tr>
+                <th style="width:110px;">课程编号</th>
+                <th>课程名称</th>
+                <th style="width:70px;">学分</th>
+                <th style="width:110px;">授课教师</th>
+                <th style="width:120px;">学期</th>
+                <th style="width:130px;">选课人数</th>
+                <th style="width:90px;">状态</th>
+                <th style="width:100px;">操作</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="/static/layui/jquery.min.js"></script>
+<script src="/static/layui/layui.js"></script>
+<script>
+layui.use(['layer'], function () {
+    var layer = layui.layer, $ = layui.$;
+
+    function loadData() {
+        $.get('/myselect/list', function (res) {
+            if (res.code !== 0) { layer.msg('数据加载失败', {icon: 2}); return; }
+
+            var html = '';
+            if (!res.data.length) {
+                html = '<tr><td colspan="8" class="empty-tip">当前没有开放选课的课程</td></tr>';
+            }
+
+            res.data.forEach(function (r) {
+                var status = '<span style="color:#9C988F">可选</span>';
+                var op = '';
+                if (r.my_status === 1) {
+                    status = '<span class="status-dot status-on"></span>已选';
+                    op = r.my_score === null
+                        ? '<a class="layui-btn layui-btn-xs layui-btn-danger" data-act="drop" data-id="' + r.record_id + '">退课</a>'
+                        : '<span style="color:#9C988F;font-size:12px;">已有成绩</span>';
+                } else if (r.full) {
+                    status = '<span class="status-dot status-off"></span>已满';
+                    op = '<span style="color:#9C988F;font-size:12px;">不可选</span>';
+                } else {
+                    op = '<a class="layui-btn layui-btn-xs" data-act="select" data-id="' + r.course_id + '">选课</a>';
+                }
+
+                var capacity = r.max_num > 0
+                    ? r.selected_count + ' / ' + r.max_num
+                    : r.selected_count + ' / 不限';
+
+                html += '<tr>' +
+                    '<td>' + r.course_no + '</td>' +
+                    '<td>' + r.name + '</td>' +
+                    '<td>' + r.credit + '</td>' +
+                    '<td>' + r.teacher_name + '</td>' +
+                    '<td>' + r.semester + '</td>' +
+                    '<td>' + capacity + '</td>' +
+                    '<td>' + status + '</td>' +
+                    '<td>' + op + '</td>' +
+                    '</tr>';
+            });
+            $('#tableBody').html(html);
+        }, 'json');
+    }
+
+    $('#tableBody').on('click', 'a[data-act]', function () {
+        var act = $(this).data('act');
+        var id = $(this).data('id');
+
+        if (act === 'select') {
+            layer.confirm('确定选择该课程吗？', function (index) {
+                layer.close(index);
+                $.post('/myselect/save', {course_id: id}, function (res) {
+                    layer.msg(res.msg, {icon: res.code === 1 ? 1 : 2});
+                    if (res.code === 1) { loadData(); }
+                }, 'json');
+            });
+        } else if (act === 'drop') {
+            layer.confirm('确定退选该课程吗？', function (index) {
+                layer.close(index);
+                $.post('/myselect/delete', {id: id}, function (res) {
+                    layer.msg(res.msg, {icon: res.code === 1 ? 1 : 2});
+                    if (res.code === 1) { loadData(); }
+                }, 'json');
+            });
+        }
+    });
+
+    loadData();
+});
+</script>
+</body>
+</html>

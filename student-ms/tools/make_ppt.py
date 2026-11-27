@@ -331,12 +331,13 @@ def build():
                 Inches(1.0), Inches(1.5), Inches(8.1), Inches(5.15))
     text(s, Inches(1.0), Inches(6.72), Inches(8.1), Inches(0.3),
          "图 成绩管理页面", size=10, color=GREY, align=PP_ALIGN.CENTER)
-    bullet_block(s, Inches(9.4), Inches(1.65), Inches(3.4), [
+    bullet_block(s, Inches(9.4), Inches(1.6), Inches(3.4), [
+        "学生自主选课（开放课程+容量限制）",
+        "按班级批量选课、单个特殊添加",
         "重复选课拦截，退课后可恢复",
-        "成绩单条录入与校验",
-        "按学号批量录入成绩",
+        "成绩单条录入与按学号批量录入",
         "按课程统计平均分与及格率",
-    ], size=12.5, gap=0.98)
+    ], size=11.5, gap=0.82)
 
     # ---------------------------------------------------------------- 10 日志
     page += 1

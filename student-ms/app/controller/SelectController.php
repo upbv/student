@@ -3,6 +3,7 @@
 namespace app\controller;
 
 use app\model\Course;
+use app\model\SchoolClass;
 use app\model\SelectCourse;
 use app\model\Student;
 use think\Request;
@@ -20,6 +21,7 @@ class SelectController
         return view('select/index', [
             'title'   => '学生管理系统 - 选课管理',
             'courses' => Course::where('status', 1)->order('id', 'asc')->select(),
+            'classes' => SchoolClass::order('id', 'asc')->select(),
         ]);
     }
 
@@ -116,6 +118,62 @@ class SelectController
 
 
         return json(['code' => 1, 'msg' => '选课成功']);
+    }
+
+    /**
+     * 按班级批量选课：把班级内所有在读学生加入指定课程
+     */
+    public function batchClass(Request $request)
+    {
+        $classId  = (int) $request->post('class_id', 0);
+        $courseId = (int) $request->post('course_id', 0);
+
+        if ($classId < 1 || $courseId < 1) {
+            return json(['code' => 0, 'msg' => '请选择班级和课程']);
+        }
+
+        $class = SchoolClass::find($classId);
+        $course = Course::find($courseId);
+        if (!$class || !$course) {
+            return json(['code' => 0, 'msg' => '班级或课程不存在']);
+        }
+
+        $students = Student::where('class_id', $classId)->where('status', 1)->select();
+        if (empty($students)) {
+            return json(['code' => 0, 'msg' => '该班级暂无在读学生']);
+        }
+
+        $added = 0;
+        $skipped = 0;
+        foreach ($students as $student) {
+            $exist = SelectCourse::where('student_id', $student->id)
+                ->where('course_id', $courseId)
+                ->find();
+
+            if ($exist) {
+                if ((int) $exist->status === 1) {
+                    $skipped++;
+                    continue;
+                }
+                $exist->save(['status' => 1, 'semester' => $course->semester]);
+                $added++;
+                continue;
+            }
+
+            SelectCourse::create([
+                'student_id' => $student->id,
+                'course_id'  => $courseId,
+                'semester'   => $course->semester,
+                'status'     => 1,
+            ]);
+            $added++;
+        }
+
+        return json([
+            'code' => 1,
+            'msg'  => "已为「{$class->name}」{$added} 名学生办理《{$course->name}》选课"
+                    . ($skipped > 0 ? "，{$skipped} 名学生已选过该课程" : ''),
+        ]);
     }
 
     /**

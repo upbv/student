@@ -59,6 +59,7 @@ class CourseController
         foreach ($list as $item) {
             $row = $item->toArray();
             $row['course_type_text'] = $item->course_type_text;
+            $row['is_open_text']     = $item->is_open_text;
             $row['teacher_name']     = $teacherMap[$item->teacher_id] ?? '未指定';
             $row['department_name']  = $deptMap[$item->department_id] ?? '未设置';
             $row['select_count']     = \app\model\SelectCourse::where('course_id', $item->id)->where('status', 1)->count();
@@ -83,6 +84,8 @@ class CourseController
         $deptId    = (int) $request->post('department_id', 0);
         $semester  = trim((string) $request->post('semester', ''));
         $status    = (int) $request->post('status', 1);
+        $isOpen    = (int) $request->post('is_open', 0) === 1 ? 1 : 0;
+        $maxNum    = max(0, (int) $request->post('max_num', 0));
         $remark    = trim((string) $request->post('remark', ''));
 
         if ($courseNo === '' || $name === '') {
@@ -113,6 +116,8 @@ class CourseController
             'department_id' => $deptId,
             'semester'      => $semester,
             'status'        => $status,
+            'is_open'       => $isOpen,
+            'max_num'       => $maxNum,
             'remark'        => $remark,
         ];
 

@@ -59,7 +59,8 @@
 
     <div class="table-box">
         <div class="tool-bar">
-            <button class="layui-btn layui-btn-sm" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 办理选课</button>
+            <button class="layui-btn layui-btn-sm" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 单个添加</button>
+            <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnBatchClass"><i class="layui-icon layui-icon-group"></i> 按班级选课</button>
         </div>
         <table class="layui-table" lay-size="sm" style="margin-top:6px;">
             <thead>
@@ -109,6 +110,45 @@
             <div class="layui-input-block">
                 <button class="layui-btn" lay-submit lay-filter="submitAdd">确认选课</button>
                 <button type="button" class="layui-btn layui-btn-primary" id="cancelAdd">取消</button>
+            </div>
+        </div>
+    </form>
+</script>
+
+<!-- 按班级选课弹层 -->
+<script type="text/html" id="batchLayer">
+    <form class="layui-form" id="batchForm" lay-filter="batchForm">
+        <div class="layui-form-item">
+            <label class="layui-form-label">选择班级</label>
+            <div class="layui-input-block">
+                <select name="class_id" lay-verify="required" lay-required>
+                    <option value="">请选择班级</option>
+                    {volist name="classes" id="vo"}
+                    <option value="{$vo.id}">{$vo.name}</option>
+                    {/volist}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">选择课程</label>
+            <div class="layui-input-block">
+                <select name="course_id" lay-verify="required" lay-required>
+                    <option value="">请选择课程</option>
+                    {volist name="courses" id="vo"}
+                    <option value="{$vo.id}">{$vo.name}（{$vo.credit} 学分）</option>
+                    {/volist}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-block">
+                <button class="layui-btn layui-btn-normal" lay-submit lay-filter="submitBatchClass">确认办理</button>
+                <button type="button" class="layui-btn layui-btn-primary" id="cancelBatchClass">取消</button>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-block" style="font-size:12px;color:#9C988F;line-height:1.8;">
+                将为班级内全部在读学生办理该课程选课，已选过的学生自动跳过。
             </div>
         </div>
     </form>
@@ -188,6 +228,29 @@ layui.use(['form', 'layer', 'laypage'], function () {
             }
         });
     });
+
+    $('#btnBatchClass').on('click', function () {
+        layer.open({
+            type: 1, title: '按班级选课', content: $('#batchLayer').html(), area: ['560px', '380px'],
+            success: function () { form.render(null, 'batchForm'); }
+        });
+    });
+
+    form.on('submit(submitBatchClass)', function (data) {
+        var index = layer.load(2);
+        $.post('/select/batchClass', data.field, function (res) {
+            layer.close(index);
+            if (res.code === 1) {
+                layer.msg(res.msg, {icon: 1, time: 2500});
+                setTimeout(function () { layer.closeAll(); loadData(); }, 900);
+            } else {
+                layer.msg(res.msg, {icon: 2});
+            }
+        }, 'json');
+        return false;
+    });
+
+    $(document).on('click', '#cancelBatchClass', function () { layer.closeAll(); });
 
     $('#tableBody').on('click', 'a[data-act]', function () {
         if ($(this).data('act') !== 'drop') { return; }

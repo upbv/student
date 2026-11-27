@@ -64,17 +64,18 @@
         <table class="layui-table" lay-size="sm" style="margin-top:6px;">
             <thead>
             <tr>
-                <th style="width:70px;">ID</th>
-                <th style="width:110px;">课程编号</th>
+                <th style="width:56px;">ID</th>
+                <th style="width:96px;">课程编号</th>
                 <th>课程名称</th>
-                <th style="width:70px;">学分</th>
-                <th style="width:70px;">学时</th>
-                <th style="width:90px;">课程类型</th>
-                <th style="width:100px;">授课教师</th>
-                <th style="width:130px;">开课学期</th>
-                <th style="width:80px;">选课人数</th>
-                <th style="width:80px;">状态</th>
-                <th style="width:150px;">操作</th>
+                <th style="width:56px;">学分</th>
+                <th style="width:56px;">学时</th>
+                <th style="width:80px;">课程类型</th>
+                <th style="width:90px;">授课教师</th>
+                <th style="width:110px;">开课学期</th>
+                <th style="width:84px;">选课人数</th>
+                <th style="width:64px;">状态</th>
+                <th style="width:76px;">开放选课</th>
+                <th style="width:110px;">操作</th>
             </tr>
             </thead>
             <tbody id="tableBody"></tbody>
@@ -177,6 +178,25 @@
                     </div>
                 </div>
             </div>
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">开放选课</label>
+                    <div class="layui-input-block">
+                        <select name="is_open">
+                            <option value="0">关闭（仅管理员办理）</option>
+                            <option value="1">开放（学生可自主选课）</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-col-md6">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">人数上限</label>
+                    <div class="layui-input-block">
+                        <input type="number" name="max_num" class="layui-input" value="0" min="0" placeholder="0 表示不限">
+                    </div>
+                </div>
+            </div>
             <div class="layui-col-md12">
                 <div class="layui-form-item">
                     <label class="layui-form-label">课程简介</label>
@@ -204,7 +224,7 @@ layui.use(['form', 'layer', 'laypage'], function () {
         rows = list;
         var html = '';
         if (!list.length) {
-            html = '<tr><td colspan="11" class="empty-tip"><i class="layui-icon layui-icon-face-surprised"></i><br>暂无课程数据</td></tr>';
+            html = '<tr><td colspan="12" class="empty-tip"><i class="layui-icon layui-icon-face-surprised"></i><br>暂无课程数据</td></tr>';
         }
         list.forEach(function (r) {
             html += '<tr>' +
@@ -216,8 +236,9 @@ layui.use(['form', 'layer', 'laypage'], function () {
                 '<td>' + r.course_type_text + '</td>' +
                 '<td>' + r.teacher_name + '</td>' +
                 '<td>' + r.semester + '</td>' +
-                '<td>' + r.select_count + '</td>' +
+                '<td>' + r.select_count + ' / ' + (r.max_num > 0 ? r.max_num : '不限') + '</td>' +
                 '<td><span class="status-dot ' + (r.status == 1 ? 'status-on' : 'status-off') + '"></span>' + (r.status == 1 ? '开课' : '停开') + '</td>' +
+                '<td><span class="status-dot ' + (r.is_open == 1 ? 'status-on' : 'status-off') + '"></span>' + (r.is_open == 1 ? '开放' : '关闭') + '</td>' +
                 '<td>' +
                 '<a class="layui-btn layui-btn-xs layui-btn-warm" data-act="edit" data-id="' + r.id + '">编辑</a>' +
                 '<a class="layui-btn layui-btn-xs layui-btn-danger" data-act="delete" data-id="' + r.id + '">删除</a>' +
@@ -273,6 +294,8 @@ layui.use(['form', 'layer', 'laypage'], function () {
                     $('#editForm [name=teacher_id]').val(row.teacher_id);
                     $('#editForm [name=department_id]').val(row.department_id);
                     $('#editForm [name=status]').val(row.status);
+                    $('#editForm [name=is_open]').val(row.is_open);
+                    $('#editForm [name=max_num]').val(row.max_num);
                     $('#editForm [name=remark]').val(row.remark);
                     form.render(null, 'editForm');
                 }
