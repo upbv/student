@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>学生分布</title>
+    <link rel="stylesheet" href="/static/layui/css/layui.css">
+    <link rel="stylesheet" href="/static/layui/admin.css">
+</head>
+<body>
+<div class="page-box">
+
+    <div class="page-head">
+        <span class="title">学生分布</span>
+        <span class="breadcrumb"><span>首页</span><span class="sep">/</span><span>学生管理</span><span class="sep">/</span><em>学生分布</em></span>
+    </div>
+
+    <div class="hier-crumb" id="crumb"></div>
+
+    <!-- 院系层 -->
+    <div class="table-box" id="deptPanel" style="display:none;">
+        <div class="panel-title">
+            <span>院系一览</span>
+            <span class="more">点击院系查看其下班级</span>
+        </div>
+        <table class="layui-table" lay-size="sm">
+            <thead>
+            <tr>
+                <th style="width:80px;">ID</th>
+                <th>院系名称</th>
+                <th style="width:120px;">院系代码</th>
+                <th style="width:120px;">负责人</th>
+                <th style="width:90px;">班级数</th>
+                <th style="width:90px;">学生数</th>
+                <th style="width:110px;">操作</th>
+            </tr>
+            </thead>
+            <tbody id="deptBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 班级层 -->
+    <div class="table-box" id="classPanel" style="display:none;">
+        <div class="panel-title">
+            <span id="classPanelTitle">班级一览</span>
+            <span class="more">点击班级查看学生名单</span>
+        </div>
+        <table class="layui-table" lay-size="sm">
+            <thead>
+            <tr>
+                <th style="width:80px;">ID</th>
+                <th>班级名称</th>
+                <th style="width:90px;">年级</th>
+                <th style="width:170px;">所属院系</th>
+                <th style="width:110px;">班主任</th>
+                <th style="width:90px;">学生数</th>
+                <th style="width:110px;">操作</th>
+            </tr>
+            </thead>
+            <tbody id="classBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 学生层 -->
+    <div class="table-box" id="studentPanel" style="display:none;">
+        <div class="panel-title">
+            <span id="studentPanelTitle">学生名单</span>
+            <span class="more"><a href="/student" target="_top">前往学生列表（全校检索） &gt;</a></span>
+        </div>
+        <table class="layui-table" lay-size="sm">
+            <thead>
+            <tr>
+                <th style="width:130px;">学号</th>
+                <th style="width:90px;">姓名</th>
+                <th style="width:70px;">性别</th>
+                <th style="width:120px;">联系电话</th>
+                <th style="width:90px;">学籍状态</th>
+                <th style="width:100px;">操作</th>
+            </tr>
+            </thead>
+            <tbody id="studentBody"></tbody>
+        </table>
+        <div id="hierPage" class="page-foot"></div>
+    </div>
+</div>
+
+<script src="/static/layui/jquery.min.js"></script>
+<script src="/static/layui/layui.js"></script>
+<script>
+var ROLE = '{$role}';
+
+layui.use(['layer', 'laypage'], function () {
+    var layer = layui.layer, laypage = layui.laypage, $ = layui.$;
+
+    var state = { deptId: 0, deptName: '', classId: 0, className: '', page: 1, limit: 15 };
+
+    function showPanel(name) {
+        $('#deptPanel, #classPanel, #studentPanel').hide();
+        $('#' + name).show();
+    }
+
+    function renderCrumb() {
+        var html = '<a href="javascript:;" data-level="root">全部院系</a>';
+        if (ROLE === 'counselor') {
+            html = '<a href="javascript:;" data-level="root">全部班级</a>';
+        }
+        if (state.deptId > 0) {
+            html += '<span class="sep">›</span><a href="javascript:;" data-level="dept">' + state.deptName + '</a>';
+        }
+        if (state.classId > 0) {
+            html += '<span class="sep">›</span><em>' + state.className + '</em>';
+        }
+        $('#crumb').html(html);
+    }
+
+    function loadDepartments() {
+        state.deptId = 0; state.deptName = '';
+        state.classId = 0; state.className = '';
+        renderCrumb();
+        showPanel('deptPanel');
+
+        $.get('/hierarchy/departments', function (res) {
+            var html = '';
+            if (!res.count) {
+                html = '<tr><td colspan="7" class="empty-tip">暂无院系数据</td></tr>';
+            }
+            res.data.forEach(function (d) {
+                html += '<tr>' +
+                    '<td>' + d.id + '</td>' +
+                    '<td>' + d.name + '</td>' +
+                    '<td>' + (d.code || '-') + '</td>' +
+                    '<td>' + (d.leader || '-') + '</td>' +
+                    '<td>' + d.class_count + '</td>' +
+                    '<td>' + d.student_count + '</td>' +
+                    '<td><a class="layui-btn layui-btn-xs" data-dept="' + d.id + '" data-name="' + d.name + '">查看班级</a></td>' +
+                    '</tr>';
+            });
+            $('#deptBody').html(html);
+        }, 'json');
+    }
+
+    function loadClasses(deptId, deptName) {
+        state.deptId = deptId || 0;
+        state.deptName = deptName || '';
+        state.classId = 0; state.className = '';
+        renderCrumb();
+        showPanel('classPanel');
+        $('#classPanelTitle').text(state.deptName ? state.deptName + ' · 班级一览' : '全部班级');
+
+        $.get('/hierarchy/classes', deptId ? {department_id: deptId} : {}, function (res) {
+            var html = '';
+            if (!res.count) {
+                html = '<tr><td colspan="7" class="empty-tip">该院系下暂无班级</td></tr>';
+            }
+            res.data.forEach(function (c) {
+                html += '<tr>' +
+                    '<td>' + c.id + '</td>' +
+                    '<td>' + c.name + '</td>' +
+                    '<td>' + (c.grade || '-') + '</td>' +
+                    '<td>' + c.department_name + '</td>' +
+                    '<td>' + (c.head_teacher || '-') + '</td>' +
+                    '<td>' + c.student_count + '</td>' +
+                    '<td><a class="layui-btn layui-btn-xs" data-class="' + c.id + '" data-name="' + c.name + '">查看学生</a></td>' +
+                    '</tr>';
+            });
+            $('#classBody').html(html);
+        }, 'json');
+    }
+
+    function loadStudents(classId, className) {
+        state.classId = classId;
+        state.className = className;
+        state.page = 1;
+        renderCrumb();
+        showPanel('studentPanel');
+        $('#studentPanelTitle').text(className + ' · 学生名单');
+        fetchStudents();
+    }
+
+    function fetchStudents() {
+        $.get('/student/list', {
+            class_id: state.classId,
+            page: state.page,
+            limit: state.limit
+        }, function (res) {
+            var html = '';
+            if (!res.data.length) {
+                html = '<tr><td colspan="6" class="empty-tip">该班级暂无学生</td></tr>';
+            }
+            res.data.forEach(function (s) {
+                html += '<tr>' +
+                    '<td>' + s.student_no + '</td>' +
+                    '<td>' + s.name + '</td>' +
+                    '<td>' + s.gender_text + '</td>' +
+                    '<td>' + (s.phone || '-') + '</td>' +
+                    '<td>' + s.status_text + '</td>' +
+                    '<td><a class="layui-btn layui-btn-xs layui-btn-normal" data-student="' + s.id + '">详情</a></td>' +
+                    '</tr>';
+            });
+            $('#studentBody').html(html);
+
+            laypage.render({
+                elem: 'hierPage', count: res.count, limit: state.limit, curr: state.page,
+                layout: ['count', 'prev', 'page', 'next'],
+                jump: function (obj, first) {
+                    if (!first) { state.page = obj.curr; fetchStudents(); }
+                }
+            });
+        }, 'json');
+    }
+
+    // 面包屑点击
+    $('#crumb').on('click', 'a', function () {
+        var level = $(this).data('level');
+        if (level === 'root') {
+            if (ROLE === 'counselor') { loadClasses(0, ''); } else { loadDepartments(); }
+        } else if (level === 'dept') {
+            loadClasses(state.deptId, state.deptName);
+        }
+    });
+
+    $('#deptBody').on('click', 'a[data-dept]', function () {
+        loadClasses($(this).data('dept'), $(this).data('name'));
+    });
+
+    $('#classBody').on('click', 'a[data-class]', function () {
+        loadStudents($(this).data('class'), $(this).data('name'));
+    });
+
+    // 学生详情
+    $('#studentBody').on('click', 'a[data-student]', function () {
+        var id = $(this).data('student');
+        $.get('/student/detail', {id: id}, function (res) {
+            if (res.code !== 1) { layer.msg(res.msg, {icon: 2}); return; }
+            var d = res.data;
+            var html = '<div class="desc-list" style="padding:0;">';
+            html += '<table class="layui-table desc-table" lay-size="sm"><tbody>';
+            html += '<tr><th style="width:96px;">学号</th><td>' + d.student_no + '</td><th style="width:96px;">姓名</th><td>' + d.name + '</td></tr>';
+            html += '<tr><th>院系</th><td>' + (d.department_name || '-') + '</td><th>班级</th><td>' + d.class_name + '</td></tr>';
+            html += '<tr><th>性别</th><td>' + d.gender_text + '</td><th>出生日期</th><td>' + (d.birthday || '-') + '</td></tr>';
+            html += '<tr><th>联系电话</th><td>' + (d.phone || '-') + '</td><th>邮箱</th><td>' + (d.email || '-') + '</td></tr>';
+            html += '<tr><th>入学日期</th><td>' + (d.enroll_date || '-') + '</td><th>学籍状态</th><td>' + d.status_text + '</td></tr>';
+            html += '<tr><th>家庭住址</th><td colspan="3">' + (d.address || '-') + '</td></tr>';
+            html += '</tbody></table></div>';
+
+            if (d.courses && d.courses.length) {
+                html += '<div style="font-size:13px;color:#3D3D3D;font-weight:600;margin:14px 0 6px;">选课与成绩</div>';
+                html += '<table class="layui-table" lay-size="sm"><thead><tr><th>课程</th><th>学分</th><th>教师</th><th>学期</th><th>成绩</th></tr></thead><tbody>';
+                d.courses.forEach(function (c) {
+                    html += '<tr><td>' + c.course_name + '</td><td>' + c.credit + '</td><td>' + (c.teacher_name || '-') + '</td><td>' + c.semester + '</td><td>' + (c.score === null ? '-' : c.score) + '</td></tr>';
+                });
+                html += '</tbody></table>';
+            }
+
+            layer.open({type: 1, title: '学生详情 - ' + d.name, content: html, area: ['720px', '560px']});
+        }, 'json');
+    });
+
+    // 初始化：辅导员直接看班级，其余看院系
+    if (ROLE === 'counselor') {
+        loadClasses(0, '');
+    } else {
+        loadDepartments();
+    }
+});
+</script>
+</body>
+</html>

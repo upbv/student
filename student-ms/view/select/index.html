@@ -91,9 +91,21 @@
         <div class="layui-form-item">
             <label class="layui-form-label">选择学生</label>
             <div class="layui-input-block">
-                <select name="student_id" id="studentSelect" lay-search lay-filter="studentSelect">
-                    <option value="">请选择学生</option>
-                </select>
+                <div class="acct-cascade">
+                    <select id="selDept" lay-filter="selDept">
+                        <option value="">选择院系</option>
+                        {volist name="departments" id="vo"}
+                        <option value="{$vo.id}">{$vo.name}</option>
+                        {/volist}
+                    </select>
+                    <select id="selClass" lay-filter="selClass">
+                        <option value="">选择班级</option>
+                    </select>
+                    <select name="student_id" id="studentSelect" lay-verify="required" lay-required>
+                        <option value="">请先选择班级</option>
+                    </select>
+                </div>
+                <div class="acct-tip">先选院系和班级，再从该班学生中选择。</div>
             </div>
         </div>
         <div class="layui-form-item">
@@ -122,12 +134,17 @@
         <div class="layui-form-item">
             <label class="layui-form-label">选择班级</label>
             <div class="layui-input-block">
-                <select name="class_id" lay-verify="required" lay-required>
-                    <option value="">请选择班级</option>
-                    {volist name="classes" id="vo"}
-                    <option value="{$vo.id}">{$vo.name}</option>
-                    {/volist}
-                </select>
+                <div class="acct-cascade">
+                    <select id="batchDept" lay-filter="batchDept">
+                        <option value="">选择院系</option>
+                        {volist name="departments" id="vo"}
+                        <option value="{$vo.id}">{$vo.name}</option>
+                        {/volist}
+                    </select>
+                    <select name="class_id" id="batchClass" lay-verify="required" lay-required>
+                        <option value="">选择班级</option>
+                    </select>
+                </div>
             </div>
         </div>
         <div class="layui-form-item">
@@ -176,8 +193,55 @@
 <script src="/static/layui/jquery.min.js"></script>
 <script src="/static/layui/layui.js"></script>
 <script>
+var CLASS_LIST = {$classes_json|raw};
+
 layui.use(['form', 'layer', 'laypage'], function () {
     var form = layui.form, layer = layui.layer, laypage = layui.laypage, $ = layui.$;
+
+    // 单个添加：院系 → 班级 → 学生
+    function fillSelClasses(deptId) {
+        var html = '<option value="">选择班级</option>';
+        CLASS_LIST.forEach(function (c) {
+            if (!deptId || String(c.department_id) === String(deptId)) {
+                html += '<option value="' + c.id + '">' + c.name + '</option>';
+            }
+        });
+        $('#selClass').html(html);
+        form.render('select', 'addForm');
+        fillStudents('');
+    }
+
+    function fillStudents(classId) {
+        if (!classId) {
+            $('#studentSelect').html('<option value="">请先选择班级</option>');
+            form.render('select', 'addForm');
+            return;
+        }
+        $.get('/student/options', {class_id: classId}, function (res) {
+            var html = '<option value="">请选择学生</option>';
+            (res.data || []).forEach(function (s) {
+                html += '<option value="' + s.id + '">' + s.label + '</option>';
+            });
+            $('#studentSelect').html(html);
+            form.render('select', 'addForm');
+        }, 'json');
+    }
+
+    // 按班级选课：院系 → 班级
+    function fillBatchClasses(deptId) {
+        var html = '<option value="">选择班级</option>';
+        CLASS_LIST.forEach(function (c) {
+            if (!deptId || String(c.department_id) === String(deptId)) {
+                html += '<option value="' + c.id + '">' + c.name + '</option>';
+            }
+        });
+        $('#batchClass').html(html);
+        form.render('select', 'batchForm');
+    }
+
+    form.on('select(selDept)', function (data) { fillSelClasses(data.value); });
+    form.on('select(selClass)', function (data) { fillStudents(data.value); });
+    form.on('select(batchDept)', function (data) { fillBatchClasses(data.value); });
     var page = 1, limit = 15;
 
     function render(list, count) {
@@ -220,19 +284,6 @@ layui.use(['form', 'layer', 'laypage'], function () {
         }, 'json');
     }
 
-    // 加载可选学生
-    function loadStudents(keyword) {
-        $.get('/student/options', {keyword: keyword || ''}, function (res) {
-            if (res.code !== 1) { return; }
-            var html = '<option value="">请选择学生</option>';
-            res.data.forEach(function (s) {
-                html += '<option value="' + s.id + '">' + s.label + '</option>';
-            });
-            $('#studentSelect').html(html);
-            form.render('select');
-        }, 'json');
-    }
-
     form.on('submit(searchBtn)', function () { page = 1; loadData(); return false; });
     $('#resetBtn').on('click', function () {
         $('#searchForm')[0].reset(); form.render(null, 'searchForm'); page = 1; loadData();
@@ -240,18 +291,21 @@ layui.use(['form', 'layer', 'laypage'], function () {
 
     $('#btnAdd').on('click', function () {
         layer.open({
-            type: 1, title: '办理选课', content: $('#addLayer').html(), area: ['560px', '320px'],
+            type: 1, title: '办理选课', content: $('#addLayer').html(), area: ['600px', '430px'],
             success: function () {
                 form.render(null, 'addForm');
-                loadStudents('');
+                fillSelClasses('');
             }
         });
     });
 
     $('#btnBatchClass').on('click', function () {
         layer.open({
-            type: 1, title: '按班级选课', content: $('#batchLayer').html(), area: ['560px', '380px'],
-            success: function () { form.render(null, 'batchForm'); }
+            type: 1, title: '按班级选课', content: $('#batchLayer').html(), area: ['600px', '380px'],
+            success: function () {
+                form.render(null, 'batchForm');
+                fillBatchClasses('');
+            }
         });
     });
 

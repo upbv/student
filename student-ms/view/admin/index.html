@@ -154,16 +154,25 @@
                     </div>
                 </div>
             </div>
-            <div class="layui-col-md6">
+            <div class="layui-col-md12">
                 <div class="layui-form-item">
                     <label class="layui-form-label">关联学生</label>
                     <div class="layui-input-block">
-                        <select name="student_id" lay-search>
-                            <option value="0">不关联</option>
-                            {volist name="students" id="vo"}
-                            <option value="{$vo.id}">{$vo.student_no} {$vo.name}</option>
-                            {/volist}
-                        </select>
+                        <div class="acct-cascade">
+                            <select id="acctDept" lay-filter="acctDept">
+                                <option value="">全部院系</option>
+                                {volist name="departments" id="vo"}
+                                <option value="{$vo.id}">{$vo.name}</option>
+                                {/volist}
+                            </select>
+                            <select id="acctClass" lay-filter="acctClass">
+                                <option value="">选择班级</option>
+                            </select>
+                            <select name="student_id" id="acctStudent">
+                                <option value="0">不关联学生</option>
+                            </select>
+                        </div>
+                        <div class="acct-tip">学生账号需选择具体学生；先选院系和班级可缩小范围。</div>
                     </div>
                 </div>
             </div>
@@ -205,8 +214,53 @@
 <script src="/static/layui/jquery.min.js"></script>
 <script src="/static/layui/layui.js"></script>
 <script>
+var CLASS_LIST = {$classes_json|raw};
+
 layui.use(['form', 'layer', 'laypage'], function () {
     var form = layui.form, layer = layui.layer, laypage = layui.laypage, $ = layui.$;
+
+    // 院系 → 班级 → 学生 级联
+    function fillAcctClasses(deptId, selectedClassId, selectedStudentId) {
+        var html = '<option value="">选择班级</option>';
+        CLASS_LIST.forEach(function (c) {
+            if (!deptId || String(c.department_id) === String(deptId)) {
+                html += '<option value="' + c.id + '">' + c.name + '</option>';
+            }
+        });
+        $('#acctClass').html(html);
+        if (selectedClassId) {
+            $('#acctClass').val(selectedClassId);
+        }
+        form.render('select', 'editForm');
+        fillAcctStudents(selectedClassId || '', selectedStudentId);
+    }
+
+    function fillAcctStudents(classId, selectedStudentId) {
+        if (!classId) {
+            $('#acctStudent').html('<option value="0">不关联学生</option>');
+            form.render('select', 'editForm');
+            return;
+        }
+        $.get('/student/options', {class_id: classId}, function (res) {
+            var html = '<option value="0">不关联学生</option>';
+            (res.data || []).forEach(function (s) {
+                html += '<option value="' + s.id + '">' + s.label + '</option>';
+            });
+            $('#acctStudent').html(html);
+            if (selectedStudentId) {
+                $('#acctStudent').val(selectedStudentId);
+            }
+            form.render('select', 'editForm');
+        }, 'json');
+    }
+
+    form.on('select(acctDept)', function (data) {
+        fillAcctClasses(data.value, '', '');
+    });
+
+    form.on('select(acctClass)', function (data) {
+        fillAcctStudents(data.value, '');
+    });
 
     var page = 1, limit = 15, rows = [];
 
@@ -264,8 +318,11 @@ layui.use(['form', 'layer', 'laypage'], function () {
 
     $('#btnAdd').on('click', function () {
         layer.open({
-            type: 1, title: '新增账号', content: $('#editLayer').html(), area: ['720px', '480px'],
-            success: function () { form.render(null, 'editForm'); }
+            type: 1, title: '新增账号', content: $('#editLayer').html(), area: ['760px', '560px'],
+            success: function () {
+                form.render(null, 'editForm');
+                fillAcctClasses('', '', '');
+            }
         });
     });
 
@@ -276,7 +333,7 @@ layui.use(['form', 'layer', 'laypage'], function () {
 
         if (act === 'edit') {
             layer.open({
-                type: 1, title: '编辑账号', content: $('#editLayer').html(), area: ['720px', '480px'],
+                type: 1, title: '编辑账号', content: $('#editLayer').html(), area: ['760px', '560px'],
                 success: function () {
                     form.render(null, 'editForm');
                     $('#fieldId').val(row.id);
@@ -286,8 +343,9 @@ layui.use(['form', 'layer', 'laypage'], function () {
                     $('#editForm [name=phone]').val(row.phone);
                     $('#editForm [name=email]').val(row.email);
                     $('#editForm [name=status]').val(row.status);
-                    $('#editForm [name=student_id]').val(row.student_id || 0);
                     $('#editForm [name=teacher_id]').val(row.teacher_id || 0);
+                    $('#acctDept').val(row.student_department_id || '');
+                    fillAcctClasses(row.student_department_id || '', row.student_class_id || '', row.student_id || 0);
                     var ids = row.role_ids || [];
                     $('#editForm [name=role_ids]').each(function () {
                         $(this).prop('checked', ids.indexOf(parseInt($(this).val(), 10)) >= 0);

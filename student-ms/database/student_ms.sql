@@ -396,7 +396,10 @@ INSERT INTO `ms_auth` (`id`,`pid`,`name`,`type`,`path`,`icon`,`sort`,`status`,`c
 (77,75,'在线选课',2,'myselect/save','',2,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
 (78,75,'在线退课',2,'myselect/delete','',3,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
 (79,13,'按班级选课',2,'select/batchClass','',4,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
-(80,13,'开放选课课程',2,'select/openCourses','',5,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP());
+(80,13,'开放选课课程',2,'select/openCourses','',5,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
+(81,2,'学生分布',1,'hierarchy','layui-icon-app',0,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
+(82,81,'查看院系分布',2,'hierarchy/departments','',1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
+(83,81,'查看班级分布',2,'hierarchy/classes','',2,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP());
 
 -- 账号角色关联
 INSERT INTO `ms_admin_role` (`admin_id`,`role_id`) VALUES (1,1),(2,3),(3,5);
@@ -412,7 +415,7 @@ INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES
 (2,9),(2,31),(2,32),(2,33),(2,10),(2,34),(2,35),(2,36),
 (2,11),(2,37),(2,38),(2,39),(2,12),(2,40),(2,41),(2,42),
 (2,13),(2,43),(2,44),(2,45),(2,14),(2,46),(2,47),(2,48),(2,49),
-(2,59),(2,67),(2,60),(2,70),(2,15),(2,50),(2,16),(2,52),(2,79),(2,80);
+(2,59),(2,67),(2,60),(2,70),(2,15),(2,50),(2,16),(2,52),(2,79),(2,80),(2,81),(2,82),(2,83);
 
 -- 教师：我的授课、我的学生、成绩录入
 INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES
@@ -427,7 +430,7 @@ INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES
 (5,2),(5,3),(5,8),(5,27),(5,28),(5,30),(5,9),(5,31),
 (5,10),(5,34),(5,11),(5,37),(5,12),(5,40),(5,13),(5,43),
 (5,14),(5,46),(5,49),(5,59),(5,67),(5,68),(5,69),
-(5,60),(5,70),(5,71),(5,72),(5,80);
+(5,60),(5,70),(5,71),(5,72),(5,80),(5,81),(5,82),(5,83);
 
 -- 院系
 INSERT INTO `ms_department` (`name`,`code`,`leader`,`sort`,`status`,`create_time`,`update_time`) VALUES

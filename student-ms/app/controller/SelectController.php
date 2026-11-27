@@ -19,10 +19,14 @@ class SelectController
      */
     public function index()
     {
+        $classes = SchoolClass::order('id', 'asc')->select();
+
         return view('select/index', [
-            'title'   => '学生管理系统 - 选课管理',
-            'courses' => Course::where('status', 1)->order('id', 'asc')->select(),
-            'classes' => SchoolClass::order('id', 'asc')->select(),
+            'title'        => '学生管理系统 - 选课管理',
+            'courses'      => Course::where('status', 1)->order('id', 'asc')->select(),
+            'classes'      => $classes,
+            'classes_json' => json_encode($classes->toArray(), JSON_UNESCAPED_UNICODE),
+            'departments'  => \app\model\Department::order('id', 'asc')->select(),
         ]);
     }
 

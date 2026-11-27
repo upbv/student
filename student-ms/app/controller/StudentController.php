@@ -101,8 +101,17 @@ class StudentController
     public function options(Request $request)
     {
         $keyword = trim((string) $request->param('keyword', ''));
+        $classId = (int) $request->param('class_id', 0);
+
+        // 按班级取学生时，一个班的学生数量有限；按关键字搜索时限制返回条数
+        if ($classId < 1 && $keyword === '') {
+            return json(['code' => 1, 'data' => []]);
+        }
 
         $query = Student::order('student_no', 'asc');
+        if ($classId > 0) {
+            $query->where('class_id', $classId);
+        }
         if ($keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->whereLike('student_no', "%{$keyword}%")
@@ -110,7 +119,8 @@ class StudentController
             });
         }
 
-        $list = $query->limit(50)->select();
+        $limit = $classId > 0 ? 200 : 50;
+        $list = $query->limit($limit)->select();
         $data = [];
         foreach ($list as $item) {
             $data[] = [

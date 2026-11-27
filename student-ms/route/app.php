@@ -72,6 +72,13 @@ Route::post('auth/delete', 'auth/delete')->name('auth_delete');
 Route::get('student', 'student/index')->name('student_page');
 Route::get('student/list', 'student/lists')->name('student_list');
 Route::get('student/options', 'student/options')->name('student_options');
+
+// ---------------------------------------------------------------------------
+// 学生分布（院系 → 班级 → 学生）
+// ---------------------------------------------------------------------------
+Route::get('hierarchy', 'hierarchy/index')->name('hierarchy_page');
+Route::get('hierarchy/departments', 'hierarchy/departments')->name('hierarchy_departments');
+Route::get('hierarchy/classes', 'hierarchy/classes')->name('hierarchy_classes');
 Route::get('student/detail', 'student/detail')->name('student_detail');
 Route::get('student/export', 'student/export')->name('student_export');
 Route::post('student/save', 'student/save')->name('student_save');

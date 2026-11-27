@@ -93,9 +93,20 @@
         <div class="layui-form-item">
             <label class="layui-form-label">学生</label>
             <div class="layui-input-block">
-                <select name="student_id" id="studentSelect" lay-search lay-verify="required" lay-required>
-                    <option value="">请选择学生</option>
-                </select>
+                <div class="acct-cascade">
+                    <select id="aidDept" lay-filter="aidDept">
+                        <option value="">选择院系</option>
+                        {volist name="departments" id="vo"}
+                        <option value="{$vo.id}">{$vo.name}</option>
+                        {/volist}
+                    </select>
+                    <select id="aidClass" lay-filter="aidClass">
+                        <option value="">选择班级</option>
+                    </select>
+                    <select name="student_id" id="studentSelect" lay-verify="required" lay-required>
+                        <option value="">请先选择班级</option>
+                    </select>
+                </div>
             </div>
         </div>
         <div class="layui-row">
@@ -161,6 +172,8 @@
 <script src="/static/layui/jquery.min.js"></script>
 <script src="/static/layui/layui.js"></script>
 <script>
+var CLASS_LIST = {$classes_json|raw};
+
 layui.use(['form', 'layer', 'laypage'], function () {
     var form = layui.form, layer = layui.layer, laypage = layui.laypage, $ = layui.$;
     var page = 1, limit = 15, rows = [];
@@ -206,19 +219,38 @@ layui.use(['form', 'layer', 'laypage'], function () {
         }, 'json');
     }
 
-    function loadStudents(callback) {
-        $.get('/student/options', {keyword: ''}, function (res) {
-            var html = '<option value="">请选择学生</option>';
-            if (res.code === 1) {
-                res.data.forEach(function (s) {
-                    html += '<option value="' + s.id + '">' + s.label + '</option>';
-                });
+    function fillAidClasses(deptId, selectedClassId, selectedStudentId) {
+        var html = '<option value="">选择班级</option>';
+        CLASS_LIST.forEach(function (c) {
+            if (!deptId || String(c.department_id) === String(deptId)) {
+                html += '<option value="' + c.id + '">' + c.name + '</option>';
             }
+        });
+        $('#aidClass').html(html);
+        if (selectedClassId) { $('#aidClass').val(selectedClassId); }
+        form.render('select', 'editForm');
+        fillAidStudents(selectedClassId || '', selectedStudentId);
+    }
+
+    function fillAidStudents(classId, selectedStudentId) {
+        if (!classId) {
+            $('#studentSelect').html('<option value="">请先选择班级</option>');
+            form.render('select', 'editForm');
+            return;
+        }
+        $.get('/student/options', {class_id: classId}, function (res) {
+            var html = '<option value="">请选择学生</option>';
+            (res.data || []).forEach(function (s) {
+                html += '<option value="' + s.id + '">' + s.label + '</option>';
+            });
             $('#studentSelect').html(html);
-            form.render('select');
-            if (callback) { callback(); }
+            if (selectedStudentId) { $('#studentSelect').val(selectedStudentId); }
+            form.render('select', 'editForm');
         }, 'json');
     }
+
+    form.on('select(aidDept)', function (data) { fillAidClasses(data.value, '', ''); });
+    form.on('select(aidClass)', function (data) { fillAidStudents(data.value, ''); });
 
     form.on('submit(searchBtn)', function () { page = 1; loadData(); return false; });
     $('#resetBtn').on('click', function () {
@@ -227,10 +259,10 @@ layui.use(['form', 'layer', 'laypage'], function () {
 
     $('#btnAdd').on('click', function () {
         layer.open({
-            type: 1, title: '新增资助', content: $('#editLayer').html(), area: ['680px', '520px'],
+            type: 1, title: '新增资助', content: $('#editLayer').html(), area: ['700px', '600px'],
             success: function () {
                 form.render(null, 'editForm');
-                loadStudents();
+                fillAidClasses('', '', '');
             }
         });
     });
@@ -254,7 +286,7 @@ layui.use(['form', 'layer', 'laypage'], function () {
 
         if (act === 'edit') {
             layer.open({
-                type: 1, title: '编辑资助', content: $('#editLayer').html(), area: ['680px', '520px'],
+                type: 1, title: '编辑资助', content: $('#editLayer').html(), area: ['700px', '600px'],
                 success: function () {
                     form.render(null, 'editForm');
                     $('#fieldId').val(row.id);
@@ -263,10 +295,9 @@ layui.use(['form', 'layer', 'laypage'], function () {
                     $('#editForm [name=amount]').val(row.amount);
                     $('#editForm [name=status]').val(row.status);
                     $('#editForm [name=remark]').val(row.remark);
-                    loadStudents(function () {
-                        $('#studentSelect').val(row.student_id);
-                        form.render('select');
-                    });
+                    $('#aidDept').val(row.student_department_id || '');
+                    fillAidClasses(row.student_department_id || '', row.student_class_id || '', row.student_id || 0);
+                    form.render(null, 'editForm');
                 }
             });
         }

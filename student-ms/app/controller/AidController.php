@@ -3,6 +3,8 @@
 namespace app\controller;
 
 use app\model\Aid;
+use app\model\Department;
+use app\model\SchoolClass;
 use app\model\Student;
 use think\Request;
 
@@ -16,8 +18,12 @@ class AidController
      */
     public function index()
     {
+        $classes = SchoolClass::order('id', 'asc')->select();
+
         return view('aid/index', [
-            'title' => '学生管理系统 - 资助管理',
+            'title'        => '学生管理系统 - 资助管理',
+            'departments'  => Department::order('id', 'asc')->select(),
+            'classes_json' => json_encode($classes->toArray(), JSON_UNESCAPED_UNICODE),
         ]);
     }
 
@@ -35,7 +41,8 @@ class AidController
         $query = Aid::alias('a')
             ->join('ms_student s', 's.id = a.student_id')
             ->leftJoin('ms_class c', 'c.id = s.class_id')
-            ->field('a.*, s.student_no, s.name AS student_name, c.name AS class_name')
+            ->field('a.*, s.student_no, s.name AS student_name, c.name AS class_name,
+                     s.class_id AS student_class_id, c.department_id AS student_department_id')
             ->order('a.id', 'desc');
 
         if ($keyword !== '') {

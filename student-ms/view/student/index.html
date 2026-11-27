@@ -31,7 +31,7 @@
                     <div class="layui-form-item">
                         <label class="layui-form-label">所属院系</label>
                         <div class="layui-input-inline" style="width:160px;">
-                            <select name="department_id">
+                            <select name="department_id" id="searchDept" lay-filter="searchDept">
                                 <option value="">全部院系</option>
                                 {volist name="departments" id="vo"}
                                 <option value="{$vo.id}">{$vo.name}</option>
@@ -286,6 +286,18 @@ layui.use(['form', 'layer', 'laypage'], function () {
 
     form.on('select(formDept)', function (data) {
         fillClassOptions(data.value, '');
+    });
+
+    // 搜索栏：院系变化时重建班级选项
+    form.on('select(searchDept)', function (data) {
+        var html = '<option value="">全部班级</option>';
+        CLASS_LIST.forEach(function (c) {
+            if (!data.value || String(c.department_id) === String(data.value)) {
+                html += '<option value="' + c.id + '">' + c.name + '</option>';
+            }
+        });
+        $('#classSelect').html(html);
+        form.render('select', 'searchForm');
     });
     var page = 1, limit = 15, currentData = [];
 

@@ -20,11 +20,14 @@ class AdminController
      */
     public function index()
     {
+        $classes = \app\model\SchoolClass::order('id', 'asc')->select();
+
         return view('admin/index', [
-            'title'    => '学生管理系统 - 账号管理',
-            'roles'    => Role::where('status', 1)->order('sort', 'asc')->select(),
-            'students' => Student::order('student_no', 'asc')->select(),
-            'teachers' => Teacher::order('teacher_no', 'asc')->select(),
+            'title'        => '学生管理系统 - 账号管理',
+            'roles'        => Role::where('status', 1)->order('sort', 'asc')->select(),
+            'teachers'     => Teacher::order('teacher_no', 'asc')->select(),
+            'departments'  => \app\model\Department::order('id', 'asc')->select(),
+            'classes_json' => json_encode($classes->toArray(), JSON_UNESCAPED_UNICODE),
         ]);
     }
 
@@ -64,6 +67,17 @@ class AdminController
             $row['status_text'] = $item->status_text;
             $row['sex_text']    = $item->sex_text;
             $row['role_names'] = $item->roleNames() ? implode('、', $item->roleNames()) : '未分配';
+
+            $row['student_class_id'] = 0;
+            $row['student_department_id'] = 0;
+            if ($item->student_id > 0) {
+                $stu = Student::find($item->student_id);
+                if ($stu) {
+                    $row['student_class_id'] = (int) $stu->class_id;
+                    $cls = \app\model\SchoolClass::find($stu->class_id);
+                    $row['student_department_id'] = $cls ? (int) $cls->department_id : 0;
+                }
+            }
             $row['role_ids']   = AdminRole::where('admin_id', $item->id)->column('role_id');
             $row['last_login'] = $item->last_login ? date('Y-m-d H:i:s', $item->last_login) : '从未登录';
             $data[] = $row;
