@@ -66,6 +66,7 @@
                 <div class="layui-input-block">
                     <button class="layui-btn layui-btn-sm layui-btn-normal" lay-submit lay-filter="submitInfo">保存修改</button>
                     <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="resetInfo">还原</button>
+                    <button type="button" class="layui-btn layui-btn-sm" id="btnPwd">修改登录密码</button>
                 </div>
             </div>
         </form>
@@ -119,6 +120,14 @@ layui.use(['form', 'layer'], function () {
         $('#infoForm [name=phone]').val(original.phone);
         $('#infoForm [name=email]').val(original.email);
         $('#infoForm [name=address]').val(original.address);
+    });
+
+    $('#btnPwd').on('click', function () {
+        if (window.parent && window.parent !== window && window.parent.appChangePassword) {
+            window.parent.appChangePassword();
+        } else {
+            layer.msg('请在右上角头像菜单中使用“修改密码”', {icon: 0});
+        }
     });
 });
 </script>
