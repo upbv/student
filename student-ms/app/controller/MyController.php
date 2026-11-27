@@ -4,8 +4,11 @@ namespace app\controller;
 
 use app\model\Aid;
 use app\model\Course;
+use app\model\Department;
 use app\model\Leave;
+use app\model\SchoolClass;
 use app\model\SelectCourse;
+use app\model\Student;
 use app\service\AuthService;
 use think\facade\Db;
 use think\Request;
@@ -34,6 +37,85 @@ class MyController
     protected function unboundList()
     {
         return json(['code' => 0, 'bound' => false, 'count' => 0, 'data' => []]);
+    }
+
+    /* ==================== 个人信息 ==================== */
+
+    public function info()
+    {
+        return view('my/info', [
+            'title' => '学生管理系统 - 个人信息',
+        ]);
+    }
+
+    /**
+     * 本人学籍信息
+     */
+    public function infoDetail()
+    {
+        $studentId = $this->studentId();
+        if ($studentId < 1) {
+            return json(['code' => 1, 'bound' => false, 'data' => []]);
+        }
+
+        $student = Student::find($studentId);
+        if (!$student) {
+            return json(['code' => 0, 'msg' => '学生信息不存在']);
+        }
+
+        $class = SchoolClass::find($student->class_id);
+        $dept  = $class ? Department::find($class->department_id) : null;
+
+        return json(['code' => 1, 'data' => [
+            'student_no'      => $student->student_no,
+            'name'            => $student->name,
+            'gender_text'     => $student->gender_text,
+            'birthday'        => $student->birthday ?: '',
+            'department_name' => $dept->name ?? '未设置',
+            'class_name'      => $class->name ?? '未分班',
+            'status_text'     => $student->status_text,
+            'phone'           => $student->phone,
+            'email'           => $student->email,
+            'address'         => $student->address,
+        ]]);
+    }
+
+    /**
+     * 学生维护本人联系方式（学号、姓名、班级等由教务管理）
+     */
+    public function infoSave(Request $request)
+    {
+        $studentId = $this->studentId();
+        if ($studentId < 1) {
+            return json(['code' => 0, 'msg' => '当前账号未绑定学生信息']);
+        }
+
+        $phone   = trim((string) $request->post('phone', ''));
+        $email   = trim((string) $request->post('email', ''));
+        $address = trim((string) $request->post('address', ''));
+
+        if ($phone !== '' && !preg_match('/^[0-9+\-\s]{6,20}$/', $phone)) {
+            return json(['code' => 0, 'msg' => '联系电话格式不正确']);
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return json(['code' => 0, 'msg' => '邮箱格式不正确']);
+        }
+        if (mb_strlen($address) > 200) {
+            return json(['code' => 0, 'msg' => '家庭住址过长']);
+        }
+
+        $student = Student::find($studentId);
+        if (!$student) {
+            return json(['code' => 0, 'msg' => '学生信息不存在']);
+        }
+
+        $student->save([
+            'phone'   => $phone,
+            'email'   => $email,
+            'address' => $address,
+        ]);
+
+        return json(['code' => 1, 'msg' => '个人信息已保存']);
     }
 
     /* ==================== 选课中心 ==================== */

@@ -399,7 +399,10 @@ INSERT INTO `ms_auth` (`id`,`pid`,`name`,`type`,`path`,`icon`,`sort`,`status`,`c
 (80,13,'开放选课课程',2,'select/openCourses','',5,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
 (81,2,'学生分布',1,'hierarchy','layui-icon-app',0,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
 (82,81,'查看院系分布',2,'hierarchy/departments','',1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
-(83,81,'查看班级分布',2,'hierarchy/classes','',2,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP());
+(83,81,'查看班级分布',2,'hierarchy/classes','',2,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
+(84,55,'个人信息',1,'myinfo','layui-icon-set',4,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
+(85,84,'查看个人信息',2,'myinfo/detail','',1,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP()),
+(86,84,'保存个人信息',2,'myinfo/save','',2,1,UNIX_TIMESTAMP(),UNIX_TIMESTAMP());
 
 -- 账号角色关联
 INSERT INTO `ms_admin_role` (`admin_id`,`role_id`) VALUES (1,1),(2,3),(3,5);
@@ -407,7 +410,7 @@ INSERT INTO `ms_admin_role` (`admin_id`,`role_id`) VALUES (1,1),(2,3),(3,5);
 -- 角色权限关联: 超管拥有全部管理权限（学生服务与教师工作台为个人页面，仅授予对应角色）
 INSERT INTO `ms_role_auth` (`role_id`,`auth_id`)
 SELECT 1, id FROM `ms_auth`
-WHERE id NOT IN (55,56,57,58,61,62,63,64,65,66,73,74,75,76,77,78);
+WHERE id NOT IN (55,56,57,58,61,62,63,64,65,66,73,74,75,76,77,78,84,85,86);
 
 -- 教务管理员：学生、班级、院系、教师、课程、选课、成绩与日志
 INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES
@@ -423,7 +426,7 @@ INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES
 
 -- 学生：我的成绩、我的请假、我的资助
 INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES
-(4,55),(4,75),(4,76),(4,77),(4,78),(4,56),(4,63),(4,57),(4,64),(4,65),(4,58),(4,66);
+(4,55),(4,75),(4,76),(4,77),(4,78),(4,56),(4,63),(4,57),(4,64),(4,65),(4,58),(4,66),(4,84),(4,85),(4,86);
 
 -- 辅导员：学生事务（学生、班级、请假审批、资助、成绩与课程查看）
 INSERT INTO `ms_role_auth` (`role_id`,`auth_id`) VALUES

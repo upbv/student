@@ -139,6 +139,10 @@ Route::post('aid/delete', 'aid/delete')->name('aid_delete');
 // ---------------------------------------------------------------------------
 // 学生自助
 // ---------------------------------------------------------------------------
+Route::get('myinfo', 'my/info')->name('myinfo_page');
+Route::get('myinfo/detail', 'my/infoDetail')->name('myinfo_detail');
+Route::post('myinfo/save', 'my/infoSave')->name('myinfo_save');
+
 Route::get('myselect', 'my/courses')->name('myselect_page');
 Route::get('myselect/list', 'my/courseList')->name('myselect_list');
 Route::post('myselect/save', 'my/courseSelect')->name('myselect_save');

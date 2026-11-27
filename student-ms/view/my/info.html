@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>个人信息</title>
+    <link rel="stylesheet" href="/static/layui/css/layui.css">
+    <link rel="stylesheet" href="/static/layui/admin.css">
+</head>
+<body>
+<div class="page-box">
+
+    <div class="page-head">
+        <span class="title">个人信息</span>
+        <span class="breadcrumb"><span>首页</span><span class="sep">/</span><span>学生服务</span><span class="sep">/</span><em>个人信息</em></span>
+    </div>
+
+    <div class="table-box" style="margin-bottom:10px;">
+        <div class="panel-title">
+            <span>学籍信息</span>
+            <span class="more">学号、姓名、班级等信息由教务统一维护</span>
+        </div>
+        <table class="layui-table desc-table" lay-size="sm">
+            <tbody>
+            <tr><th>学号</th><td id="infoNo">-</td><th>姓名</th><td id="infoName">-</td></tr>
+            <tr><th>性别</th><td id="infoGender">-</td><th>出生日期</th><td id="infoBirthday">-</td></tr>
+            <tr><th>院系</th><td id="infoDept">-</td><th>班级</th><td id="infoClass">-</td></tr>
+            <tr><th>学籍状态</th><td id="infoStatus" colspan="3">-</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-box">
+        <div class="panel-title">
+            <span>联系方式</span>
+            <span class="more">登录密码可在右上角“修改密码”中修改</span>
+        </div>
+        <form class="layui-form" lay-filter="infoForm" id="infoForm">
+            <div class="layui-row">
+                <div class="layui-col-md6">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">联系电话</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="phone" class="layui-input" maxlength="20" placeholder="请输入联系电话">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md6">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">电子邮箱</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="email" class="layui-input" maxlength="60" placeholder="请输入邮箱">
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-col-md12">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">家庭住址</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="address" class="layui-input" maxlength="200" placeholder="请输入家庭住址">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <div class="layui-input-block">
+                    <button class="layui-btn layui-btn-sm layui-btn-normal" lay-submit lay-filter="submitInfo">保存修改</button>
+                    <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="resetInfo">还原</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/layui/jquery.min.js"></script>
+<script src="/static/layui/layui.js"></script>
+<script>
+layui.use(['form', 'layer'], function () {
+    var form = layui.form, layer = layui.layer, $ = layui.$;
+    var original = {};
+
+    $.get('/myinfo/detail', function (res) {
+        if (res.code !== 1) { layer.msg(res.msg || '数据加载失败', {icon: 2}); return; }
+        if (res.bound === false) {
+            $('#infoNo').text('当前账号未绑定学生信息，请联系管理员在「账号管理」中关联学生');
+            $('#infoForm').find('input').prop('disabled', true);
+            $('#infoForm').find('button').prop('disabled', true);
+            return;
+        }
+
+        var d = res.data;
+        $('#infoNo').text(d.student_no);
+        $('#infoName').text(d.name);
+        $('#infoGender').text(d.gender_text);
+        $('#infoBirthday').text(d.birthday || '-');
+        $('#infoDept').text(d.department_name);
+        $('#infoClass').text(d.class_name);
+        $('#infoStatus').text(d.status_text);
+
+        original = { phone: d.phone || '', email: d.email || '', address: d.address || '' };
+        $('#infoForm [name=phone]').val(original.phone);
+        $('#infoForm [name=email]').val(original.email);
+        $('#infoForm [name=address]').val(original.address);
+    }, 'json');
+
+    form.on('submit(submitInfo)', function (data) {
+        var index = layer.load(2);
+        $.post('/myinfo/save', data.field, function (res) {
+            layer.close(index);
+            layer.msg(res.msg, {icon: res.code === 1 ? 1 : 2});
+            if (res.code === 1) {
+                original = { phone: data.field.phone, email: data.field.email, address: data.field.address };
+            }
+        }, 'json');
+        return false;
+    });
+
+    $('#resetInfo').on('click', function () {
+        $('#infoForm [name=phone]').val(original.phone);
+        $('#infoForm [name=email]').val(original.email);
+        $('#infoForm [name=address]').val(original.address);
+    });
+});
+</script>
+</body>
+</html>
