@@ -61,6 +61,7 @@
         <div class="tool-bar">
             <button class="layui-btn layui-btn-sm" id="btnAdd"><i class="layui-icon layui-icon-add-1"></i> 单个添加</button>
             <button class="layui-btn layui-btn-sm layui-btn-normal" id="btnBatchClass"><i class="layui-icon layui-icon-group"></i> 按班级选课</button>
+            <button class="layui-btn layui-btn-sm layui-btn-primary" id="btnOpenCourses"><i class="layui-icon layui-icon-list"></i> 开放选课课程</button>
         </div>
         <table class="layui-table" lay-size="sm" style="margin-top:6px;">
             <thead>
@@ -152,6 +153,24 @@
             </div>
         </div>
     </form>
+</script>
+
+<script type="text/html" id="openLayer">
+    <div style="padding:16px 20px;">
+        <table class="layui-table" lay-size="sm">
+            <thead>
+            <tr>
+                <th style="width:90px;">课程编号</th>
+                <th>课程名称</th>
+                <th style="width:90px;">授课教师</th>
+                <th style="width:100px;">学期</th>
+                <th style="width:100px;">已选 / 上限</th>
+                <th style="width:110px;">操作</th>
+            </tr>
+            </thead>
+            <tbody id="openBody"></tbody>
+        </table>
+    </div>
 </script>
 
 <script src="/static/layui/jquery.min.js"></script>
@@ -251,6 +270,45 @@ layui.use(['form', 'layer', 'laypage'], function () {
     });
 
     $(document).on('click', '#cancelBatchClass', function () { layer.closeAll(); });
+
+    // 开放选课课程概览
+    $('#btnOpenCourses').on('click', function () {
+        $.get('/select/openCourses', function (res) {
+            if (res.code !== 0) { layer.msg('数据加载失败', {icon: 2}); return; }
+
+            var html = '';
+            if (!res.data.length) {
+                html = '<tr><td colspan="6" class="empty-tip">当前没有开放选课的课程</td></tr>';
+            }
+            res.data.forEach(function (r) {
+                var capacity = r.max_num > 0 ? r.selected_count + ' / ' + r.max_num : r.selected_count + ' / 不限';
+                html += '<tr>' +
+                    '<td>' + r.course_no + '</td>' +
+                    '<td>' + r.name + '</td>' +
+                    '<td>' + r.teacher_name + '</td>' +
+                    '<td>' + r.semester + '</td>' +
+                    '<td>' + capacity + '</td>' +
+                    '<td><a class="layui-btn layui-btn-xs" data-course="' + r.id + '">查看选课记录</a></td>' +
+                    '</tr>';
+            });
+            $('#openBody').html(html);
+
+            layer.open({
+                type: 1, title: '开放选课课程', content: $('#openLayer').html(), area: ['820px', '520px'],
+                success: function () {
+                    $('.layui-layer #openBody').html(html);
+                    $('.layui-layer #openBody').on('click', 'a[data-course]', function () {
+                        var courseId = $(this).data('course');
+                        $('#searchForm select[name=course_id]').val(courseId);
+                        form.render('select', 'searchForm');
+                        page = 1;
+                        loadData();
+                        layer.closeAll();
+                    });
+                }
+            });
+        }, 'json');
+    });
 
     $('#tableBody').on('click', 'a[data-act]', function () {
         if ($(this).data('act') !== 'drop') { return; }

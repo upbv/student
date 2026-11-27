@@ -6,6 +6,7 @@ use app\model\Course;
 use app\model\SchoolClass;
 use app\model\SelectCourse;
 use app\model\Student;
+use app\model\Teacher;
 use think\Request;
 
 /**
@@ -118,6 +119,31 @@ class SelectController
 
 
         return json(['code' => 1, 'msg' => '选课成功']);
+    }
+
+    /**
+     * 开放选课的课程概览（管理员查看学生自主选课情况）
+     */
+    public function openCourses()
+    {
+        $courses = Course::where('is_open', 1)->where('status', 1)->order('id', 'asc')->select();
+        $teacherMap = Teacher::column('name', 'id');
+
+        $data = [];
+        foreach ($courses as $course) {
+            $data[] = [
+                'id'             => $course->id,
+                'course_no'      => $course->course_no,
+                'name'           => $course->name,
+                'credit'         => $course->credit,
+                'semester'       => $course->semester,
+                'teacher_name'   => $teacherMap[$course->teacher_id] ?? '未指定',
+                'max_num'        => (int) $course->max_num,
+                'selected_count' => SelectCourse::where('course_id', $course->id)->where('status', 1)->count(),
+            ];
+        }
+
+        return json(['code' => 0, 'count' => count($data), 'data' => $data]);
     }
 
     /**

@@ -102,6 +102,7 @@ Route::post('course/delete', 'course/delete')->name('course_delete');
 
 Route::get('select', 'select/index')->name('select_page');
 Route::get('select/list', 'select/lists')->name('select_list');
+Route::get('select/openCourses', 'select/openCourses')->name('select_open_courses');
 Route::post('select/save', 'select/save')->name('select_save');
 Route::post('select/batchClass', 'select/batchClass')->name('select_batch_class');
 Route::post('select/delete', 'select/delete')->name('select_delete');
