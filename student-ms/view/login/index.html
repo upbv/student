@@ -19,13 +19,6 @@
             <h1>用户登录</h1>
             <p class="hint">请输入账号和密码进入系统</p>
 
-            {notempty name="current"}
-            <div class="login-current">
-                <span>当前已登录：<b>{$current.nickname}</b>（{$current.username}）</span>
-                <a href="/logout">退出登录</a>
-            </div>
-            {/notempty}
-
             <form class="layui-form" id="loginForm" lay-filter="loginForm">
                 <div class="layui-form-item">
                     <div class="field">
