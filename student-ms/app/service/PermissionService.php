@@ -115,12 +115,17 @@ class PermissionService
         }
 
         // 个人页面只对绑定了学生/教师记录的账号显示
+        $isStudent = AuthService::studentId() > 0;
+        $isTeacher = AuthService::teacherId() > 0;
+
         $personal = [
-            'mygrade'   => AuthService::studentId() > 0,
-            'myleave'   => AuthService::studentId() > 0,
-            'myaid'     => AuthService::studentId() > 0,
-            'mycourse'  => AuthService::teacherId() > 0,
-            'mystudents'=> AuthService::teacherId() > 0,
+            'myselect'  => $isStudent,
+            'myinfo'    => $isStudent,
+            'mygrade'   => $isStudent,
+            'myleave'   => $isStudent,
+            'myaid'     => $isStudent,
+            'mycourse'  => $isTeacher,
+            'mystudents'=> $isTeacher,
         ];
         $list = array_values(array_filter($list, function ($item) use ($personal) {
             $path = $item['path'] ?? '';

@@ -323,6 +323,21 @@ def build():
         "按筛选条件导出 CSV 名单",
     ], size=12.5, gap=0.98)
 
+    # ---------------------------------------------------------------- 学生分布
+    page += 1
+    s = add_slide(prs)
+    header(s, "学生分布：按院系与班级分层浏览", page, "04 · 系统实现")
+    picture_fit(s, os.path.join(FIG, "hierarchy.png"),
+                Inches(0.9), Inches(1.5), Inches(8.0), Inches(5.15))
+    text(s, Inches(0.9), Inches(6.72), Inches(8.0), Inches(0.3),
+         "图 学院 → 班级 → 学生逐级浏览", size=10, color=GREY, align=PP_ALIGN.CENTER)
+    bullet_block(s, Inches(9.2), Inches(1.6), Inches(3.7), [
+        "管理员：院系总览 → 班级 → 学生名单",
+        "辅导员：直接以班级为入口",
+        "学生相关下拉改为院系/班级级联",
+        "数千人规模下避免平铺与全量下拉",
+    ], size=11.5, gap=0.85)
+
     # ---------------------------------------------------------------- 09 成绩
     page += 1
     s = add_slide(prs)
