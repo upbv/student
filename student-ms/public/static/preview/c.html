@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录页方案 C · 实景校园照片</title>
+<link rel="stylesheet" href="/static/preview/preview.css?v=1">
+<style>
+body { background: var(--paper); }
+
+.split {
+    display: grid;
+    grid-template-columns: 56% 44%;
+    min-height: 100vh;
+}
+
+.photo {
+    position: relative;
+    overflow: hidden;
+    background: var(--accent-dark);
+}
+
+.photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    filter: grayscale(1) contrast(1.05) brightness(.92);
+}
+
+.photo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent-dark);
+    mix-blend-mode: multiply;
+    opacity: .52;
+}
+
+.photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 35, 29, .08) 35%, rgba(20, 35, 29, .86) 100%);
+}
+
+.photo-copy {
+    position: absolute;
+    left: 54px;
+    bottom: 62px;
+    z-index: 1;
+    color: var(--paper);
+}
+
+.photo-copy .eyebrow-light {
+    margin: 0 0 14px;
+    font-size: 9px;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: rgba(247, 246, 242, .6);
+}
+
+.photo-copy h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 46px;
+    font-weight: 400;
+    letter-spacing: 4px;
+    line-height: 1.2;
+}
+
+.photo-copy .rule {
+    display: block;
+    width: 44px;
+    height: 1px;
+    margin: 20px 0 14px;
+    background: rgba(247, 246, 242, .5);
+}
+
+.photo-copy .sub {
+    margin: 0;
+    font-size: 9px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: rgba(247, 246, 242, .55);
+}
+
+.credit {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    z-index: 1;
+    font-size: 8px;
+    letter-spacing: .4px;
+    color: rgba(247, 246, 242, .34);
+}
+
+.panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 40px;
+    background: var(--paper);
+}
+
+.card {
+    width: 100%;
+    max-width: 408px;
+    padding: 44px 40px 34px;
+    background: var(--card);
+    border: 1px solid var(--hair);
+    box-shadow: 0 24px 70px rgba(26, 26, 26, .07);
+}
+
+.card .login-form h2 { font-size: 34px; }
+
+.panel footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.8;
+    letter-spacing: .6px;
+    color: var(--grey-2);
+}
+
+@media (max-width: 960px) {
+    .split { grid-template-columns: 1fr; }
+
+    .photo { min-height: 260px; }
+
+    .photo-copy {
+        left: 28px;
+        bottom: 28px;
+    }
+
+    .photo-copy h1 { font-size: 32px; }
+
+    .credit { display: none; }
+
+    .panel {
+        padding: 36px 24px 64px;
+    }
+
+    .card {
+        padding: 32px 24px 26px;
+    }
+
+    .panel footer {
+        position: static;
+        margin-top: 34px;
+    }
+}
+
+@media (max-width: 600px) {
+    .photo { min-height: 210px; }
+    .photo-copy h1 { font-size: 26px; letter-spacing: 2px; }
+    .photo-copy .rule { margin: 12px 0 10px; }
+}
+</style>
+</head>
+<body>
+<div class="split">
+    <aside class="photo">
+        <img src="/static/preview/campus.jpg" alt="校园建筑">
+        <div class="photo-copy">
+            <p class="eyebrow-light">Computer Information College</p>
+            <h1>学生管理系统</h1>
+            <span class="rule"></span>
+            <p class="sub">Student Management System</p>
+        </div>
+        <small class="credit">Photo: SCUT Building No. 12 / Wikimedia Commons (CC0)</small>
+    </aside>
+
+    <main class="panel">
+        <div class="card">
+            <form class="login-form" id="loginForm">
+                <p class="eyebrow">Academic Affairs · 教务管理</p>
+                <h2>登录</h2>
+                <p class="hint">请使用学院分配的账号和密码登录</p>
+
+                <div class="row-label">
+                    <label for="username">账号 <span>Username</span></label>
+                </div>
+                <div class="line">
+                    <input type="text" id="username" name="username" placeholder="请输入学号或工号"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="row-label">
+                    <label for="password">密码 <span>Password</span></label>
+                    <button type="button" class="toggle" id="pwdToggle">显示</button>
+                </div>
+                <div class="line">
+                    <input type="password" id="password" name="password" placeholder="请输入登录密码"
+                           autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="submit">登 录 <span>→</span></button>
+                <p class="form-msg" id="formMsg"></p>
+
+                <div class="demo">
+                    <div class="demo-head"><span>演示账号</span><span>Demo Access</span></div>
+                    <ul>
+                        <li><span>管理员</span><code>admin / admin123</code></li>
+                        <li><span>辅导员</span><code>counselor / counselor123</code></li>
+                        <li><span>教师</span><code>teacher / teacher123</code></li>
+                        <li><span>学生</span><code>2400012811 / student123</code></li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <footer>计算机信息学院 · 信息安全 2408 班<br>毕业设计作品 · ThinkPHP 6 + Layui</footer>
+    </main>
+</div>
+<script src="/static/preview/preview.js?v=1"></script>
+</body>
+</html>

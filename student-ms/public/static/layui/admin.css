@@ -1,0 +1,1546 @@
+/* ==========================================================================
+   学生管理系统 · Nature 风格
+   白底、细线、衬线标题、单一深绿强调色，参照学术期刊版式
+   ========================================================================== */
+
+:root {
+    --paper: #F7F6F2;
+    --card: #FFFFFF;
+    --ink: #1A1A1A;
+    --ink-2: #3D3D3D;
+    --grey: #75726B;
+    --grey-2: #9C988F;
+    --hair: #E3E0D9;
+    --hair-strong: #1A1A1A;
+    --accent: #2F5D50;
+    --accent-dark: #24493F;
+    --accent-soft: #EDF2EF;
+    --danger: #A3423C;
+    --side-w: 224px;
+    --side-fold: 64px;
+    --header-h: 56px;
+    --footer-h: 40px;
+    --serif: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+    --sans: "Helvetica Neue", Arial, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+/* ---------------- 基础 ---------------- */
+body {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+}
+
+body.layui-layout-body {
+    background: var(--paper);
+}
+
+a { color: var(--accent); }
+
+::selection { background: var(--accent-soft); }
+
+/* ---------------- 布局骨架 ---------------- */
+.layui-layout-admin .layui-side {
+    top: 0;
+    bottom: 0;
+    width: var(--side-w);
+    background: var(--card);
+    border-right: 1px solid var(--hair);
+    z-index: 1000;
+    transition: width .18s ease;
+}
+
+.layui-layout-admin .layui-header {
+    display: none; /* 使用自定义头部 */
+}
+
+.layui-layout-admin .layui-body {
+    top: var(--header-h);
+    left: var(--side-w);
+    bottom: var(--footer-h);
+    padding: 0;
+    overflow: hidden;
+    background: var(--paper);
+}
+
+.layui-layout-admin .layui-footer {
+    display: none; /* 使用自定义页脚 */
+}
+
+/* 折叠态 */
+.layui-layout-admin.folded .layui-side { width: var(--side-fold); }
+.layui-layout-admin.folded .app-header { left: var(--side-fold); }
+.layui-layout-admin.folded .layui-body { left: var(--side-fold); }
+.layui-layout-admin.folded .app-footer { left: var(--side-fold); }
+
+.layui-layout-admin.folded .layui-side:hover {
+    width: var(--side-w);
+    box-shadow: 6px 0 24px rgba(26, 26, 26, .10);
+}
+
+.layui-layout-admin.folded .layui-side:not(:hover) .brand-text,
+.layui-layout-admin.folded .layui-side:not(:hover) .side-foot,
+.layui-layout-admin.folded .layui-side:not(:hover) .nav-title span,
+.layui-layout-admin.folded .layui-side:not(:hover) .nav-title .arrow,
+.layui-layout-admin.folded .layui-side:not(:hover) .nav-sub {
+    display: none;
+}
+
+.layui-layout-admin.folded .layui-side:not(:hover) .nav-title {
+    justify-content: center;
+    padding: 0;
+}
+
+.layui-layout-admin.folded .layui-side:not(:hover) .brand-link {
+    justify-content: center;
+    padding: 0;
+}
+
+/* ---------------- 侧边栏 ---------------- */
+.side-brand {
+    height: var(--header-h);
+    border-bottom: 1px solid var(--hair);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.brand-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    width: 100%;
+    height: 100%;
+    color: var(--ink);
+}
+
+.brand-mark {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    line-height: 26px;
+    border: 1px solid var(--ink);
+    font-family: var(--serif);
+    font-size: 15px;
+    text-align: center;
+    color: var(--ink);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.brand-text strong {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.brand-text em {
+    font-style: normal;
+    font-size: 9.5px;
+    letter-spacing: .5px;
+    color: var(--grey-2);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.side-scroll {
+    position: absolute;
+    top: var(--header-h);
+    bottom: 44px;
+    left: 0;
+    right: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.side-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--grey-2);
+    border-top: 1px solid var(--hair);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* 导航 */
+.side-nav {
+    padding: 10px 0 20px;
+}
+
+.nav-group + .nav-group {
+    margin-top: 2px;
+}
+
+.nav-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.nav-title:hover {
+    background: var(--paper);
+}
+
+.nav-title .layui-icon {
+    font-size: 15px;
+    color: var(--grey);
+}
+
+.nav-title span {
+    flex: 1;
+}
+
+.nav-title .arrow {
+    font-size: 10px;
+    color: var(--grey-2);
+    transition: transform .15s ease;
+}
+
+.nav-group.open > .nav-title .arrow {
+    transform: rotate(90deg);
+}
+
+.nav-sub {
+    display: none;
+    padding: 2px 0 6px;
+}
+
+.nav-group.open > .nav-sub {
+    display: block;
+}
+
+.nav-sub a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 18px 0 44px;
+    font-size: 12.5px;
+    color: var(--grey);
+    white-space: nowrap;
+    border-left: 2px solid transparent;
+}
+
+.nav-sub a .layui-icon {
+    font-size: 14px;
+    color: var(--grey-2);
+}
+
+.nav-sub a:hover {
+    color: var(--ink);
+    background: var(--paper);
+}
+
+.nav-sub a.active {
+    color: var(--ink);
+    font-weight: 600;
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+}
+
+.nav-sub a.active .layui-icon {
+    color: var(--accent);
+}
+
+/* ---------------- 顶栏 ---------------- */
+.app-header {
+    position: fixed;
+    top: 0;
+    left: var(--side-w);
+    right: 0;
+    height: var(--header-h);
+    background: var(--card);
+    border-bottom: 1px solid var(--hair);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    z-index: 999;
+    transition: left .18s ease;
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--grey);
+    font-size: 15px;
+}
+
+.head-icon:hover {
+    color: var(--ink);
+    background: var(--paper);
+}
+
+.head-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--hair);
+    margin: 0 10px;
+}
+
+.head-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: .5px;
+    color: var(--ink);
+}
+
+.user-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--header-h);
+    cursor: pointer;
+    padding-left: 6px;
+}
+
+.user-avatar {
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
+}
+
+.user-name {
+    font-size: 12.5px;
+    color: var(--ink-2);
+}
+
+.user-box .caret {
+    font-size: 10px;
+    color: var(--grey-2);
+    transition: transform .15s ease;
+}
+
+.user-box.open .caret {
+    transform: rotate(180deg);
+}
+
+.user-menu {
+    display: none;
+    position: absolute;
+    top: calc(var(--header-h) - 1px);
+    right: 0;
+    min-width: 132px;
+    background: var(--card);
+    border: 1px solid var(--hair);
+    box-shadow: 0 8px 24px rgba(26, 26, 26, .08);
+    padding: 4px 0;
+    z-index: 10;
+}
+
+.user-box.open .user-menu {
+    display: block;
+}
+
+.user-menu a {
+    display: block;
+    padding: 9px 16px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+}
+
+.user-menu a:hover {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+/* ---------------- 标签页 ---------------- */
+.tab-bar {
+    height: 42px;
+    background: var(--card);
+    border-bottom: 1px solid var(--hair);
+    display: flex;
+    align-items: stretch;
+    padding: 0 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+}
+
+.tab-list {
+    display: flex;
+    align-items: stretch;
+}
+
+.tab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    color: var(--grey);
+    cursor: pointer;
+    border-right: 1px solid #EFEDE7;
+    position: relative;
+    white-space: nowrap;
+}
+
+.tab-item .layui-icon {
+    font-size: 13px;
+    color: var(--grey-2);
+}
+
+.tab-item:hover {
+    color: var(--ink);
+}
+
+.tab-item.active {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.tab-item.active .layui-icon {
+    color: var(--ink);
+}
+
+.tab-close {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    margin-left: 2px;
+    font-size: 10px;
+    color: var(--grey-2);
+}
+
+.tab-close:hover {
+    color: var(--danger);
+}
+
+.tab-item:hover .tab-close,
+.tab-item.active .tab-close {
+    display: inline-flex;
+}
+
+.tab-content {
+    position: relative;
+    height: calc(100% - 42px);
+}
+
+.tab-content iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--paper);
+    display: none;
+}
+
+.tab-content iframe.active {
+    display: block;
+}
+
+/* ---------------- 页脚 ---------------- */
+.app-footer {
+    position: fixed;
+    left: var(--side-w);
+    right: 0;
+    bottom: 0;
+    height: var(--footer-h);
+    background: var(--card);
+    border-top: 1px solid var(--hair);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--grey-2);
+    z-index: 998;
+    transition: left .18s ease;
+}
+
+.app-footer .dot {
+    color: var(--hair);
+}
+
+/* ==========================================================================
+   内容页（iframe 内）
+   ========================================================================== */
+.page-box {
+    padding: 18px 20px 24px;
+}
+
+/* 页面标题条 */
+.page-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--hair-strong);
+    margin-bottom: 16px;
+}
+
+.page-head .title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: var(--ink);
+}
+
+.page-head .breadcrumb {
+    font-size: 11.5px;
+    color: var(--grey-2);
+    letter-spacing: .3px;
+}
+
+.page-head .breadcrumb .sep {
+    margin: 0 6px;
+    color: var(--hair);
+}
+
+.page-head .breadcrumb em {
+    font-style: normal;
+    color: var(--grey);
+}
+
+/* 查询栏 */
+.search-box {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 14px;
+}
+
+.search-box .layui-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.search-box [class*="layui-col-md"] {
+    width: auto;
+    flex: 0 0 auto;
+    padding: 0;
+}
+
+.search-box .layui-form-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    margin-right: 6px;
+}
+
+.search-box .layui-form-label {
+    float: none;
+    width: auto;
+    min-width: 56px;
+    padding: 8px 10px 8px 0;
+    font-size: 12.5px;
+    color: var(--grey);
+    white-space: nowrap;
+    text-align: right;
+}
+
+.search-box .layui-input-inline {
+    float: none;
+    width: auto !important;
+    margin-right: 0;
+}
+
+.search-box .layui-input-inline .layui-input,
+.search-box .layui-input-inline .layui-form-select {
+    width: 168px;
+}
+
+/* 输入控件 */
+.layui-input,
+.layui-textarea,
+.layui-select {
+    border-color: #D8D4CB;
+    border-radius: 2px;
+    color: var(--ink);
+    background: var(--card);
+}
+
+.layui-input:focus,
+.layui-textarea:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px rgba(47, 93, 80, .08);
+}
+
+.layui-input::placeholder,
+.layui-textarea::placeholder {
+    color: #B3AFA6;
+}
+
+.search-box .layui-input {
+    height: 32px;
+    line-height: 32px;
+    font-size: 12.5px;
+}
+
+.search-box .layui-form-select .layui-input {
+    height: 32px;
+    line-height: 32px;
+}
+
+.layui-form-select dl dd.layui-this {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.layui-form-select dl dd:hover {
+    background: var(--paper);
+}
+
+/* 表格容器 */
+.table-box {
+    background: var(--card);
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    padding: 14px 16px 12px;
+}
+
+.tool-bar {
+    margin-bottom: 12px;
+    line-height: 30px;
+}
+
+.tool-bar .layui-btn {
+    margin-right: 6px;
+}
+
+.tool-bar-right {
+    float: right;
+    margin-right: 0 !important;
+}
+
+/* 按钮 */
+.layui-btn {
+    border-radius: 2px;
+    height: 32px;
+    line-height: 30px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    color: #fff;
+}
+
+.layui-btn:hover {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+}
+
+.layui-btn-sm {
+    height: 30px;
+    line-height: 28px;
+    padding: 0 12px;
+    font-size: 12.5px;
+}
+
+.layui-btn-primary {
+    background: var(--card);
+    border-color: #D3CFC6;
+    color: var(--ink-2);
+}
+
+.layui-btn-primary:hover {
+    background: var(--paper);
+    border-color: #B5B0A5;
+    color: var(--ink);
+}
+
+.layui-btn-normal {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.layui-btn-normal:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+}
+
+.layui-btn-danger {
+    background: var(--card);
+    border-color: #CBA9A6;
+    color: var(--danger);
+}
+
+.layui-btn-danger:hover {
+    background: #FBF3F2;
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.layui-btn-warm {
+    background: var(--card);
+    border-color: #D6C89C;
+    color: #77621F;
+}
+
+.layui-btn-warm:hover {
+    background: #FAF7EC;
+    border-color: #B7A364;
+    color: #5F4E16;
+}
+
+/* 表格 */
+.table-box .layui-table {
+    margin: 0;
+    border: none;
+}
+
+.table-box .layui-table th {
+    background: transparent;
+    color: var(--grey);
+    font-weight: 500;
+    font-size: 11.5px;
+    letter-spacing: .6px;
+    border: none;
+    border-bottom: 1px solid var(--hair-strong);
+    padding: 9px 10px;
+    white-space: nowrap;
+}
+
+.table-box .layui-table td {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    border: none;
+    border-bottom: 1px solid #EDEBE5;
+    padding: 10px;
+}
+
+.table-box .layui-table tbody tr:hover td {
+    background: #FBFAF7;
+}
+
+.table-box .layui-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* 行内操作：文字链接 */
+.table-box .layui-btn-xs {
+    height: auto;
+    line-height: 1.6;
+    padding: 0 6px;
+    font-size: 12.5px;
+    background: none;
+    border: none;
+    color: var(--accent);
+}
+
+.table-box .layui-btn-xs:hover {
+    background: none;
+    color: var(--accent-dark);
+    text-decoration: underline;
+}
+
+.table-box .layui-btn-xs.layui-btn-danger {
+    color: var(--danger);
+}
+
+.table-box .layui-btn-xs.layui-btn-danger:hover {
+    color: #7E302B;
+}
+
+.table-box .layui-btn-xs.layui-btn-warm {
+    color: #77621F;
+}
+
+.table-box .layui-btn-xs.layui-btn-warm:hover {
+    color: #5F4E16;
+}
+
+/* 复选框配色 */
+.layui-form-checked[lay-skin=primary] i {
+    border-color: var(--accent) !important;
+    background-color: var(--accent);
+    color: #fff;
+}
+
+.layui-form-checkbox[lay-skin=primary]:hover i {
+    border-color: var(--accent);
+}
+
+/* 分页 */
+.page-foot {
+    padding-top: 12px;
+    margin-top: 4px;
+    text-align: right;
+}
+
+.layui-laypage a,
+.layui-laypage span {
+    font-size: 12.5px;
+    color: var(--grey);
+}
+
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+    background: var(--ink);
+}
+
+.layui-laypage .layui-laypage-curr em {
+    color: #fff;
+}
+
+.layui-laypage a:hover {
+    color: var(--accent);
+}
+
+/* 状态点 */
+.status-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.status-on {
+    background: #2F7A5F;
+}
+
+.status-off {
+    background: var(--danger);
+}
+
+/* 空数据 */
+.empty-tip {
+    text-align: center;
+    padding: 44px 0 !important;
+    color: var(--grey-2);
+    font-size: 12px;
+    letter-spacing: .5px;
+}
+
+/* ==========================================================================
+   控制台
+   ========================================================================== */
+.panel-grid {
+    display: flex;
+    background: var(--card);
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    margin-bottom: 16px;
+}
+
+.panel-card {
+    flex: 1;
+    min-width: 0;
+    padding: 20px 20px 18px;
+    border-right: 1px solid var(--hair);
+    position: relative;
+}
+
+.panel-card:last-child {
+    border-right: none;
+}
+
+.panel-card .num {
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 1.1;
+}
+
+.panel-card .label {
+    font-size: 12px;
+    color: var(--grey);
+    margin-top: 8px;
+    letter-spacing: .5px;
+}
+
+.panel-card .icon {
+    position: absolute;
+    right: 16px;
+    top: 18px;
+    font-size: 15px;
+    color: #CFCBC2;
+}
+
+.panel-card.link {
+    cursor: pointer;
+}
+
+.panel-card.link:hover {
+    background: #FBFAF7;
+}
+
+.panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--hair-strong);
+    letter-spacing: .3px;
+}
+
+.panel-title .more {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--grey-2);
+    cursor: pointer;
+}
+
+.panel-title .more:hover {
+    color: var(--accent);
+}
+
+/* 柱状条 */
+.bar-track {
+    background: #EFEDE7;
+    height: 8px;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.bar-fill {
+    background: var(--accent);
+    height: 8px;
+}
+
+/* 控制台表格沿用同一套表格样式 */
+.table-box .panel-title {
+    margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   个人资料
+   ========================================================================== */
+.profile-grid {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.profile-side {
+    width: 250px;
+    background: var(--card);
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    padding: 26px 20px;
+    text-align: center;
+}
+
+.profile-side .user-avatar {
+    width: 72px;
+    height: 72px;
+    line-height: 72px;
+    font-size: 26px;
+    margin: 0 auto;
+}
+
+.profile-side .name {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 14px;
+}
+
+.profile-side .role {
+    font-size: 12px;
+    color: var(--grey);
+    margin-top: 5px;
+}
+
+.profile-side .layui-table {
+    margin-top: 18px;
+}
+
+.profile-side .layui-table th {
+    width: 74px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #EDEBE5;
+    color: var(--grey);
+    font-weight: 400;
+    font-size: 12px;
+}
+
+.profile-side .layui-table td {
+    border: none;
+    border-bottom: 1px solid #EDEBE5;
+    font-size: 12px;
+    color: var(--ink-2);
+}
+
+.profile-main {
+    flex: 1;
+    min-width: 340px;
+    background: var(--card);
+    border: 1px solid var(--hair);
+    border-radius: 2px;
+    padding: 18px 22px 10px;
+}
+
+/* ==========================================================================
+   弹层表单
+   ========================================================================== */
+.layui-layer {
+    border-radius: 2px !important;
+    border: 1px solid var(--hair);
+    box-shadow: 0 18px 48px rgba(26, 26, 26, .12) !important;
+}
+
+.layui-layer-title {
+    background: var(--card) !important;
+    border-bottom: 1px solid var(--hair) !important;
+    color: var(--ink) !important;
+    font-size: 14px !important;
+    font-family: var(--serif);
+    letter-spacing: .3px;
+    height: 44px !important;
+    line-height: 44px !important;
+}
+
+.layui-layer-btn .layui-layer-btn0 {
+    background: var(--ink) !important;
+    border-color: var(--ink) !important;
+    border-radius: 2px;
+}
+
+.layui-layer-btn a {
+    border-radius: 2px;
+    height: 30px;
+    line-height: 28px;
+    font-size: 12.5px;
+}
+
+.layer-form {
+    padding: 20px 22px 4px;
+}
+
+.layer-form .layui-form-label {
+    width: 88px;
+    font-size: 12.5px;
+    color: var(--grey);
+}
+
+.layer-form .layui-input-block {
+    margin-left: 118px;
+}
+
+.layer-form .layui-textarea {
+    min-height: 90px;
+}
+
+/* 弹层内的普通表单（非 layer-form）沿用相同间距 */
+.layui-layer-page .layui-form-label {
+    font-size: 12.5px;
+    color: var(--grey);
+}
+
+.layui-layer-page .layui-input {
+    border-color: #D8D4CB;
+}
+
+/* ==========================================================================
+   详情表
+   ========================================================================== */
+.desc-table {
+    border: none;
+}
+
+.desc-table th {
+    background: transparent;
+    width: 96px;
+    color: var(--grey);
+    font-weight: 400;
+    font-size: 12px;
+    border: none;
+    border-bottom: 1px solid #EDEBE5;
+    padding: 9px 10px;
+}
+
+.desc-table td {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    border: none;
+    border-bottom: 1px solid #EDEBE5;
+    padding: 9px 10px;
+}
+
+/* ==========================================================================
+   登录页
+   ========================================================================== */
+body.login-body {
+    background: var(--paper);
+}
+
+.login-wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-top {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 26px 48px;
+    border-bottom: 1px solid var(--hair);
+}
+
+.login-top .brand-name {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ink);
+}
+
+.login-top .brand-sub {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey-2);
+}
+
+.login-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 56px;
+}
+
+.login-stage {
+    width: 100%;
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    align-items: center;
+    gap: 68px;
+}
+
+/* 左侧校园主楼线描图 */
+.login-visual {
+    margin: 0;
+    min-width: 0;
+}
+
+.login-visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.login-visual figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.login-visual .cap-no {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 11px;
+    letter-spacing: .6px;
+    color: var(--grey-2);
+}
+
+.login-visual .cap-rule {
+    width: 32px;
+    height: 1px;
+    background: var(--ink);
+    opacity: .32;
+}
+
+.login-visual .cap-cn {
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--ink-2);
+}
+
+.login-visual .cap-en {
+    font-size: 9px;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: var(--grey-2);
+}
+
+.login-card {
+    box-sizing: border-box;
+    width: 372px;
+    padding: 0 4px;
+    justify-self: end;
+}
+
+@media (max-width: 1080px) {
+    .login-stage {
+        gap: 40px;
+    }
+}
+
+@media (max-width: 940px) {
+    .login-stage {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+    }
+
+    .login-visual {
+        display: none;
+    }
+
+    .login-card {
+        width: 100%;
+        justify-self: center;
+    }
+
+    .login-main {
+        padding: 28px 24px;
+    }
+
+    .login-top {
+        padding: 20px 28px;
+    }
+}
+
+@media (max-width: 600px) {
+    .login-top {
+        display: block;
+        padding: 18px 24px 16px;
+    }
+
+    .login-top .brand-name {
+        display: block;
+        white-space: nowrap;
+        font-size: 18px;
+    }
+
+    .login-top .brand-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 8px;
+        letter-spacing: 1.8px;
+    }
+}
+
+.login-card h1 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--ink);
+    margin: 0 0 6px;
+}
+
+.login-card .hint {
+    font-size: 12px;
+    color: var(--grey);
+    margin: 0 0 28px;
+    letter-spacing: .5px;
+}
+
+.login-card .layui-form-item {
+    margin-bottom: 16px;
+}
+
+.login-card .field {
+    position: relative;
+    border-bottom: 1px solid #C9C5BB;
+    transition: border-color .15s ease;
+}
+
+.login-card .field:focus-within {
+    border-bottom-color: var(--ink);
+}
+
+.login-card .field .layui-icon {
+    position: absolute;
+    left: 2px;
+    top: 13px;
+    font-size: 14px;
+    color: var(--grey-2);
+    z-index: 1;
+}
+
+.login-card .layui-input {
+    border: none;
+    background: transparent;
+    height: 42px;
+    line-height: 42px;
+    padding-left: 26px;
+    font-size: 13.5px;
+    box-shadow: none !important;
+}
+
+.login-card .layui-input:focus {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.login-card .layui-btn {
+    width: 100%;
+    height: 42px;
+    line-height: 40px;
+    background: var(--ink);
+    border-color: var(--ink);
+    font-size: 13px;
+    letter-spacing: 6px;
+    border-radius: 2px;
+    margin-top: 6px;
+}
+
+.login-card .layui-btn:hover {
+    background: #000;
+}
+
+.login-tip {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+    font-size: 11.5px;
+    color: var(--grey);
+    line-height: 2;
+}
+
+.login-tip b {
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.login-bottom {
+    padding: 20px 0 24px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--grey-2);
+    letter-spacing: .5px;
+    line-height: 1.9;
+}
+
+/* ==========================================================================
+   layui 输入组件微调
+   ========================================================================== */
+.layui-form-select dl dd.layui-select-tips {
+    color: var(--grey-2);
+}
+
+.layui-form-checkbox[lay-skin=primary] span {
+    color: var(--ink-2);
+}
+
+.layui-form-radio > i:hover,
+.layui-form-radioed > i {
+    color: var(--accent);
+}
+
+.layui-form-switch.layui-form-onswitch {
+    border-color: var(--accent);
+    background-color: var(--accent);
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #D5D1C8;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #BDB8AD;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* 权限分配弹层 */
+.auth-dialog {
+    display: flex;
+    flex-direction: column;
+    height: 590px;
+}
+
+.auth-dialog-hd {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--hair);
+    font-size: 12.5px;
+    color: var(--grey);
+}
+
+.auth-dialog-hd b {
+    margin-left: 14px;
+    font-size: 13.5px;
+    color: var(--ink);
+}
+
+.auth-dialog-bd {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 24px;
+}
+
+.auth-dialog-bd .layui-form-checkbox[lay-skin=primary] {
+    margin-top: 6px;
+}
+
+.auth-dialog-ft {
+    padding: 12px 24px;
+    border-top: 1px solid var(--hair);
+}
+
+/* 分页：去掉块状底色，仅保留文字与当前页标记 */
+.layui-laypage a,
+.layui-laypage span {
+    border: none;
+    background: transparent;
+    color: var(--grey);
+    padding: 0 10px;
+}
+
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+    background-color: var(--ink);
+}
+
+.layui-laypage .layui-laypage-curr em {
+    color: #fff;
+}
+
+.layui-laypage .layui-laypage-count,
+.layui-laypage .layui-laypage-skip {
+    color: var(--grey-2);
+}
+
+.layui-laypage select,
+.layui-laypage input,
+.layui-laypage button {
+    border: 1px solid #D8D4CB;
+    background: var(--card);
+    color: var(--ink-2);
+    border-radius: 2px;
+}
+
+.layui-laypage button:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+/* 未分配权限提示 */
+.nav-empty {
+    padding: 26px 18px;
+    font-size: 12px;
+    color: var(--grey-2);
+    line-height: 2;
+    text-align: center;
+}
+
+.nav-empty a {
+    color: var(--accent);
+}
+
+.nav-empty a:hover {
+    text-decoration: underline;
+}
+
+/* 角色工作台 */
+.status-warn {
+    background: #C9A227;
+}
+
+.my-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.my-profile .user-avatar {
+    width: 46px;
+    height: 46px;
+    line-height: 46px;
+    font-size: 18px;
+    margin: 0;
+    flex: 0 0 46px;
+}
+
+.my-profile-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.my-profile-text .name {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.my-profile-text .name small {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--grey);
+    margin-left: 8px;
+}
+
+.my-profile-text .meta {
+    font-size: 12.5px;
+    color: var(--grey);
+    margin-top: 5px;
+}
+
+.my-profile-text .meta b {
+    color: var(--ink-2);
+    font-weight: 600;
+}
+
+

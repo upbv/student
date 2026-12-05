@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录页方案 B · 纯白杂志极简</title>
+<link rel="stylesheet" href="/static/preview/preview.css?v=1">
+<style>
+body { background: var(--paper); }
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0 56px;
+}
+
+.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 32px 0 26px;
+    border-bottom: 1px solid var(--hair);
+}
+
+.top .brand {
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--ink);
+}
+
+.top .meta {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey-2);
+}
+
+.main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    align-items: center;
+    gap: 8vw;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 6vh 0;
+}
+
+.title-col .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 9.5px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--grey);
+}
+
+.title-col .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
+}
+
+.title-col h1 {
+    margin: 20px 0 22px;
+    font-family: var(--serif);
+    font-size: 76px;
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: 6px;
+    color: var(--ink);
+}
+
+.title-col .sub {
+    margin: 0 0 26px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--grey-2);
+}
+
+.title-col .rule {
+    display: block;
+    width: 64px;
+    height: 1px;
+    margin: 0 0 22px;
+    background: var(--ink);
+    opacity: .5;
+}
+
+.title-col .desc {
+    max-width: 380px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 2;
+    color: var(--grey);
+}
+
+.title-col .index {
+    display: block;
+    margin-top: 48px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 12px;
+    color: var(--grey-2);
+}
+
+.form-col {
+    border-left: 1px solid var(--hair);
+    padding-left: 56px;
+}
+
+.form-col .login-form {
+    width: 100%;
+    max-width: 360px;
+}
+.form-col .login-form h2 { font-size: 32px; }
+
+.foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 0 22px;
+    border-top: 1px solid var(--hair);
+    font-size: 10px;
+    letter-spacing: .5px;
+    color: var(--grey-2);
+}
+
+@media (max-width: 960px) {
+    .page { padding: 0 24px; }
+    .top { padding: 22px 0 18px; }
+    .top .meta { display: none; }
+
+    .main {
+        grid-template-columns: 1fr;
+        gap: 44px;
+        padding: 40px 0;
+    }
+
+    .title-col h1 {
+        font-size: 48px;
+        letter-spacing: 3px;
+        margin: 14px 0 16px;
+    }
+
+    .title-col .desc { max-width: none; }
+    .title-col .index { display: none; }
+
+    .form-col {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--hair);
+        padding-top: 36px;
+    }
+
+    .foot {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+@media (max-width: 600px) {
+    .title-col h1 { font-size: 38px; }
+    .title-col .sub { font-size: 9px; letter-spacing: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+    <header class="top">
+        <span class="brand">学生管理系统</span>
+        <span class="meta">Computer Information College · 2026</span>
+    </header>
+
+    <main class="main">
+        <section class="title-col">
+            <p class="eyebrow">Academic Affairs · 教务管理</p>
+            <h1>学生<br>管理系统</h1>
+            <p class="sub">Student Management System</p>
+            <span class="rule"></span>
+            <p class="desc">面向学院教务、辅导员、教师与学生的一体化学生管理平台。请使用学院分配的账号登录。</p>
+            <span class="index">No. 01</span>
+        </section>
+
+        <section class="form-col">
+            <form class="login-form" id="loginForm">
+                <p class="eyebrow">Sign in</p>
+                <h2>登录</h2>
+                <p class="hint">请使用学院分配的账号和密码登录</p>
+
+                <div class="row-label">
+                    <label for="username">账号 <span>Username</span></label>
+                </div>
+                <div class="line">
+                    <input type="text" id="username" name="username" placeholder="请输入学号或工号"
+                           autocomplete="username" required>
+                </div>
+
+                <div class="row-label">
+                    <label for="password">密码 <span>Password</span></label>
+                    <button type="button" class="toggle" id="pwdToggle">显示</button>
+                </div>
+                <div class="line">
+                    <input type="password" id="password" name="password" placeholder="请输入登录密码"
+                           autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="submit">登 录 <span>→</span></button>
+                <p class="form-msg" id="formMsg"></p>
+
+                <div class="demo">
+                    <div class="demo-head"><span>演示账号</span><span>Demo Access</span></div>
+                    <ul>
+                        <li><span>管理员</span><code>admin / admin123</code></li>
+                        <li><span>辅导员</span><code>counselor / counselor123</code></li>
+                        <li><span>教师</span><code>teacher / teacher123</code></li>
+                        <li><span>学生</span><code>2400012811 / student123</code></li>
+                    </ul>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <span>计算机信息学院 · 信息安全 2408 班</span>
+        <span>毕业设计作品 · ThinkPHP 6 + Layui</span>
+    </footer>
+</div>
+<script src="/static/preview/preview.js?v=1"></script>
+</body>
+</html>

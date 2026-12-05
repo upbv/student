@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录页方案 D · 精致拱廊局部线稿</title>
+<link rel="stylesheet" href="/static/preview/preview.css?v=1">
+<style>
+body { background: var(--paper); }
+
+.page {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    min-height: 100vh;
+}
+
+.art-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px 48px;
+    border-right: 1px solid var(--hair);
+    overflow: hidden;
+}
+
+.art-head, .art-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.art-brand strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: var(--ink);
+}
+
+.art-brand span {
+    display: block;
+    margin-top: 5px;
+    font-size: 8.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey-2);
+}
+
+.art-no {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: .8px;
+    color: var(--grey-2);
+}
+
+.art-wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 76%;
+    max-width: 560px;
+    transform: translate(-50%, -48%);
+}
+
+.art-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.art-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.art-caption .cap-cn {
+    font-family: var(--serif);
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--ink-2);
+}
+
+.art-caption .cap-en {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--grey-2);
+}
+
+.art-year {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--grey-2);
+}
+
+.form-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 40px;
+}
+
+.form-col .login-form {
+    width: 100%;
+    max-width: 360px;
+}
+
+.form-col footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.8;
+    letter-spacing: .6px;
+    color: var(--grey-2);
+}
+
+@media (max-width: 960px) {
+    .page { grid-template-columns: 1fr; }
+
+    .art-col {
+        min-height: 320px;
+        padding: 26px 28px;
+        border-right: none;
+        border-bottom: 1px solid var(--hair);
+    }
+
+    .art-wrap {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 52%;
+        max-width: 300px;
+        margin: 14px auto 12px;
+        transform: none;
+    }
+
+    .form-col {
+        padding: 40px 24px 72px;
+    }
+
+    .form-col footer {
+        position: static;
+        margin-top: 38px;
+    }
+}
+
+@media (max-width: 600px) {
+    .art-col { min-height: 260px; }
+    .art-wrap { width: 62%; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+    <aside class="art-col">
+        <div class="art-head">
+            <div class="art-brand">
+                <strong>计算机信息学院</strong>
+                <span>Computer Information College</span>
+            </div>
+            <span class="art-no">Fig. 01</span>
+        </div>
+
+        <div class="art-wrap" aria-hidden="true">
+            <svg viewBox="0 0 560 760" fill="none" stroke="#2F5D50" stroke-linecap="round">
+                <g stroke-opacity=".62" stroke-width="1.4">
+                    <path d="M20 70 H540 M20 88 H540 M20 102 H540"/>
+                    <path d="M34 70 V88 M52 70 V88 M70 70 V88 M88 70 V88 M106 70 V88 M124 70 V88 M142 70 V88 M160 70 V88 M178 70 V88 M196 70 V88 M214 70 V88 M232 70 V88 M250 70 V88 M268 70 V88 M286 70 V88 M304 70 V88 M322 70 V88 M340 70 V88 M358 70 V88 M376 70 V88 M394 70 V88 M412 70 V88 M430 70 V88 M448 70 V88 M466 70 V88 M484 70 V88 M502 70 V88 M520 70 V88"/>
+
+                    <path d="M60 130 V620 M82 130 V620"/>
+                    <path d="M196 130 V620 M218 130 V620"/>
+                    <path d="M332 130 V620 M354 130 V620"/>
+                    <path d="M468 130 V620 M490 130 V620"/>
+
+                    <path d="M52 130 H90 M52 620 H90"/>
+                    <path d="M188 130 H226 M188 620 H226"/>
+                    <path d="M324 130 H362 M324 620 H362"/>
+                    <path d="M460 130 H498 M460 620 H498"/>
+
+                    <path d="M82 200 Q139 86 196 200"/>
+                    <path d="M218 200 Q275 86 332 200"/>
+                    <path d="M354 200 Q411 86 468 200"/>
+
+                    <path d="M40 620 H520 M26 650 H534 M12 680 H548 M0 710 H560"/>
+                </g>
+
+                <g stroke-opacity=".22" stroke-width="1">
+                    <path d="M82 214 Q139 100 196 214"/>
+                    <path d="M218 214 Q275 100 332 214"/>
+                    <path d="M354 214 Q411 100 468 214"/>
+                    <path d="M71 140 V610 M207 140 V610 M343 140 V610 M479 140 V610"/>
+                    <path d="M0 700 H560"/>
+                </g>
+            </svg>
+        </div>
+
+        <div class="art-foot">
+            <div class="art-caption">
+                <span class="cap-cn">校园拱廊</span>
+                <span class="cap-en">Main Building</span>
+            </div>
+            <span class="art-year">2026</span>
+        </div>
+    </aside>
+
+    <main class="form-col">
+        <form class="login-form" id="loginForm">
+            <p class="eyebrow">Academic Affairs · 教务管理</p>
+            <h2>登录</h2>
+            <p class="hint">请使用学院分配的账号和密码登录</p>
+
+            <div class="row-label">
+                <label for="username">账号 <span>Username</span></label>
+            </div>
+            <div class="line">
+                <input type="text" id="username" name="username" placeholder="请输入学号或工号"
+                       autocomplete="username" required>
+            </div>
+
+            <div class="row-label">
+                <label for="password">密码 <span>Password</span></label>
+                <button type="button" class="toggle" id="pwdToggle">显示</button>
+            </div>
+            <div class="line">
+                <input type="password" id="password" name="password" placeholder="请输入登录密码"
+                       autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="submit">登 录 <span>→</span></button>
+            <p class="form-msg" id="formMsg"></p>
+
+            <div class="demo">
+                <div class="demo-head"><span>演示账号</span><span>Demo Access</span></div>
+                <ul>
+                    <li><span>管理员</span><code>admin / admin123</code></li>
+                    <li><span>辅导员</span><code>counselor / counselor123</code></li>
+                    <li><span>教师</span><code>teacher / teacher123</code></li>
+                    <li><span>学生</span><code>2400012811 / student123</code></li>
+                </ul>
+            </div>
+        </form>
+        <footer>计算机信息学院 · 信息安全 2408 班<br>毕业设计作品 · ThinkPHP 6 + Layui</footer>
+    </main>
+</div>
+<script src="/static/preview/preview.js?v=1"></script>
+</body>
+</html>
