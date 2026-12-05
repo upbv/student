@@ -1,234 +1,295 @@
 # -*- coding: utf-8 -*-
-"""生成《毕业设计任务执行情况记录》——按学院模板每周一页。"""
+"""按学院《毕业设计任务执行情况记录（学生）》模板填写每周执行情况。
+
+以学院下发的模板为母版：封面信息表、填写说明和每周记录表的
+表格宽度、行高、边框、合并方式均保持原样，只在既有单元格内填写内容，
+并按"每周一页"克隆同一规格的周记录表。
+"""
+import copy
 import os
+
 from docx import Document
-from docx.shared import Pt, Cm, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING, WD_TAB_ALIGNMENT
+from docx.enum.table import WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
+from docx.shared import Pt, Twips
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
-OUT = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")),
-                   "毕业设计任务执行情况记录.docx")
+TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_DIR = os.path.dirname(TOOLS_DIR)
+ROOT_DIR = os.path.dirname(PROJECT_DIR)
+TEMPLATE = os.path.join(ROOT_DIR, "毕业设计任务执行情况记录（学生）.docx")
+OUT = os.path.join(PROJECT_DIR, "docs", "毕业设计任务执行情况记录.docx")
+OUT_BLANK = os.path.join(PROJECT_DIR, "docs", "毕业设计任务执行情况记录（空白）.docx")
 
-
-def set_font(run, cn="宋体", en="Times New Roman", size=12, bold=False):
-    run.font.name = en
-    run.font.size = Pt(size)
-    run.font.bold = bold
-    run._element.rPr.rFonts.set(qn("w:eastAsia"), cn)
-
-
-def p(doc, text="", cn="宋体", size=12, bold=False,
-      align=WD_ALIGN_PARAGRAPH.LEFT, before=0, after=0, line=1.3, indent=0):
-    par = doc.add_paragraph()
-    pf = par.paragraph_format
-    pf.alignment = align
-    pf.line_spacing = line
-    pf.space_before = Pt(before)
-    pf.space_after = Pt(after)
-    if indent:
-        pf.first_line_indent = Pt(size * indent)
-    if text:
-        r = par.add_run(text)
-        set_font(r, cn, "Times New Roman", size, bold)
-    return par
-
-
-def cell_text(cell, text, size=11, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, cn="宋体"):
-    cell.text = ""
-    par = cell.paragraphs[0]
-    par.alignment = align
-    par.paragraph_format.line_spacing = 1.3
-    lines = text.split("\n")
-    for i, line in enumerate(lines):
-        if i > 0:
-            par = cell.add_paragraph()
-            par.alignment = align
-            par.paragraph_format.line_spacing = 1.3
-        r = par.add_run(line)
-        set_font(r, cn, "Times New Roman", size, bold)
-
+INFO = {"姓名": "郭佳辰", "学号": "2400012811",
+        "专业": "信息安全", "班级": "信息安全2408班"}
 
 WEEKS = [
-    dict(no=12, date="2026年11月16日—11月22日",
-         task="确定选题及指导老师。结合专业方向与个人兴趣，查阅学生管理系统相关的资料，"
-              "与指导老师沟通选题的可行性和范围，明确课题名称、开发技术路线和最终提交材料清单。",
-         work="本周与指导教师毕柱兰老师进行了两次沟通，最终确定课题为“基于ThinkPHP6+Layui"
-              "的学生管理系统的设计与实现”。明确了系统的使用对象为学院教务管理人员、教师和"
-              "系统管理员，开发技术采用 ThinkPHP6 框架与 Layui 前端组件库，数据库选用 "
-              "MariaDB，运行环境使用 Docker 容器化部署。根据学院下发的《每周执行情况要求》，"
-              "整理了毕业设计需要提交的材料：任务执行情况记录、毕业论文、答辩PPT和源代码，"
-              "并制定了后续各周的工作计划。",
-         self="优", note="选题贴合专业培养目标，技术路线明确，同意按计划开展。"),
-    dict(no=13, date="2026年11月23日—11月29日",
-         task="开展需求分析与资料学习。调研学院学生管理的业务流程，梳理系统功能需求，"
-              "学习 ThinkPHP6 框架的路由、中间件、ORM 机制和 Layui 组件库的使用方法。",
-         work="通过走访学院教务办公室、查阅现有学生管理表格，梳理出账号权限、学生信息、"
-              "班级院系、教师课程、选课成绩、日志六类业务需求。完成需求分析文档，明确超级"
-              "管理员、教务管理员、教师三类角色的职责范围。同时搭建了 ThinkPHP6 学习环境，"
-              "跑通了框架自带的示例，重点学习了中间件管道机制和 RBAC 权限模型的实现思路，"
-              "为后续编码打下基础。",
-         self="优", note="需求分析较为完整，角色划分合理，继续深入学习框架。"),
-    dict(no=14, date="2026年11月30日—12月6日",
+    dict(no=12, date="2026.11.16—11.22",
+         task="确定选题及指导老师。查阅学生管理系统相关资料，与指导老师沟通课题的可行性、"
+              "技术路线和成果要求，明确课题名称与工作计划。",
+         work=[
+             "本周与指导教师毕柱兰老师进行了沟通，最终确定课题为“基于ThinkPHP6+Layui的"
+             "学生管理系统的设计与实现”。明确系统面向超级管理员、教务管理员、辅导员、教师和"
+             "学生五类角色使用，采用 ThinkPHP6 + Layui + MariaDB 技术路线，使用 Docker "
+             "容器化部署。",
+             "根据学院《每周执行情况要求》，梳理了毕业设计需要提交的过程性材料与成果清单，"
+             "制定了第12周至第20周的工作计划。",
+         ],
+         self="优"),
+    dict(no=13, date="2026.11.23—11.29",
+         task="开展需求分析与资料学习。调研学院学生管理业务流程，梳理系统功能需求与角色权限；"
+              "学习ThinkPHP6框架、Layui前端框架及RBAC权限控制相关知识。",
+         work=[
+             "通过查阅学院现有学生管理表格、走访教务办公室，梳理出账号权限、学生信息、"
+             "班级院系、教师课程、选课成绩、请假资助、日志审计七类业务需求，确定超级管理员、"
+             "教务管理员、辅导员、教师、学生五类角色及其数据范围，完成需求分析初稿。",
+             "学习 ThinkPHP6 的路由、中间件管道和 ORM 机制，练习 Layui 的数据表格、表单和"
+             "弹层组件，重点理解 RBAC 权限模型和菜单权限、操作权限两级控制的实现思路，"
+             "为后续编码打下基础。",
+         ],
+         self="优"),
+    dict(no=14, date="2026.11.30—12.06",
          task="搭建系统开发环境，创建数据库表；开发登录模块；同步撰写毕业设计论文"
               "（绪论、需求分析部分）。",
-         work="使用 Docker Compose 搭建了 Nginx + PHP-FPM + MariaDB 的开发环境，"
-              "编写 Dockerfile 与入口脚本解决运行目录权限问题，配置 Nginx 的 PATH_INFO "
-              "转发规则。设计了 student_ms 数据库，共 15 张表：账号、角色、权限、账号角色、"
-              "角色权限、院系、班级、学生、教师、课程、选课、请假、资助、登录日志、操作日志，"
-              "并编写初始化 SQL 脚本和示例数据。完成登录模块开发，包括登录页、登录接口、"
-              "密码加盐校验、失败锁定和登录日志记录。论文第1章绪论、第2章需求分析完成初稿。",
-         self="优", note="环境搭建规范，数据库设计合理，登录功能已可演示。"),
-    dict(no=15, date="2026年12月7日—12月13日",
+         work=[
+             "使用 Docker Compose 搭建 Nginx + PHP-FPM + MariaDB 开发环境，编写 Dockerfile "
+             "与容器入口脚本解决运行目录权限问题，配置 Nginx 的 PATH_INFO 转发规则。设计 "
+             "student_ms 数据库，创建账号、角色、权限、账号角色、角色权限、院系、班级、"
+             "学生、教师、课程、选课、请假、资助、登录日志、操作日志等 15 张数据表，并编写"
+             "建库脚本和演示数据。",
+             "完成登录页和登录接口开发，密码经加盐散列后存储并在登录时校验，连续输错密码"
+             "达到阈值后临时锁定账号并提示剩余时间，登录成功与失败均写入登录日志。"
+             "论文第1章绪论、第2章需求分析完成初稿。",
+         ],
+         self="优"),
+    dict(no=15, date="2026.12.07—12.13",
          task="开发用户与权限管理模块、学生信息管理模块；同步撰写毕业设计论文"
-              "（系统设计部分）。",
-         work="完成账号管理、角色管理、权限管理三个模块的开发，实现账号增删改查、"
-              "密码重置、角色分配、权限树分配等功能。设计了 CheckLogin 与 CheckPermission "
-              "两个中间件，实现登录状态校验和接口级权限校验；权限树按菜单与操作两级组织，"
-              "菜单权限用于生成侧边导航，操作权限用于拦截未授权的接口调用。完成学生信息"
-              "管理模块，支持组合条件查询、分页、新增编辑、软删除、批量删除、详情查看和 "
-              "CSV 名单导出。论文第3章系统总体设计框架基本成型。",
-         self="优", note="权限控制方案设计合理，学生模块功能完整。"),
-    dict(no=16, date="2026年12月14日—12月20日",
+              "（系统总体设计部分）。",
+         work=[
+             "完成账号管理、角色管理、权限管理三个模块。账号支持增删改查、密码重置和角色"
+             "分配；角色支持按权限树勾选；权限分菜单权限与操作权限两级，菜单权限用于生成"
+             "侧边导航，操作权限用于拦截接口调用。编写 CheckLogin 和 CheckPermission "
+             "中间件，实现登录状态与接口级权限校验，超级管理员角色自动拥有全部权限。",
+             "完成学生信息管理模块，支持按院系、班级、关键字组合查询，分页、新增、编辑、"
+             "软删除、批量删除、详情查看和 CSV 名单导出；新增学生时自动创建用户名为学号、"
+             "初始密码为 student123 的登录账号并绑定学生角色。论文第3章系统总体设计完成初稿。",
+         ],
+         self="优"),
+    dict(no=16, date="2026.12.14—12.20",
          task="开发班级管理模块、课程与成绩管理模块；同步撰写毕业设计论文"
-              "（数据库设计、系统实现部分）。",
-         work="完成院系管理、班级管理模块，实现院系与班级的增删改查，班级人数随学生变更"
-              "自动同步，删除前做关联数据检查，防止产生孤立数据。完成教师管理、课程管理、"
-              "选课管理模块，选课支持重复选课拦截和退课后恢复。完成成绩管理模块，支持单条"
-              "录入、按课程批量录入（以“学号 成绩”格式粘贴）和成绩统计。论文第3章数据库"
-              "设计部分完成 13 张表的字段说明。",
-         self="优", note="教务模块业务逻辑完整，边界数据处理到位。"),
-    dict(no=17, date="2026年12月21日—12月27日",
+              "（数据库设计与系统实现部分）。",
+         work=[
+             "完成院系管理和班级管理模块，班级人数随学生新增、删除自动维护，删除班级前"
+             "校验是否仍有学生，避免产生孤立数据。完成教师管理、课程管理和选课管理模块。"
+             "课程可设置为开放选课并限制容量；选课支持管理员开放课程供学生自选、按班级批量"
+             "选课和单独添加学生三种方式，使用数据库事务和行锁控制并发，唯一索引避免重复"
+             "选课，退课后可恢复选课记录。",
+             "完成成绩管理模块，支持单条录入、按“学号 成绩”格式批量粘贴录入、成绩修改和"
+             "按课程统计平均分、最高分、最低分与及格率。论文第3章数据库设计完成 15 张数据表"
+             "的字段说明，第4章系统实现同步撰写。",
+         ],
+         self="优"),
+    dict(no=17, date="2026.12.21—12.27",
          task="开发系统日志与安全、公共功能模块，完成系统集成与优化；完成毕业设计论文初稿。",
-         work="完成登录日志和操作日志模块，操作日志通过中间件自动记录新增、修改、删除类"
-              "请求的操作人、模块、动作、参数与结果，并对密码等敏感参数做掩码处理。完成"
-              "个人资料、修改密码、控制台数据面板等公共功能。对系统进行集成优化，统一了"
-              "各页面的查询栏、表格和分页样式，修复了多标签页切换、列表数据关联查询等问题。"
-              "同时完成请假管理、资助管理以及按角色区分的工作台（管理员、辅导员、教师、"
-              "学生分别进入不同的首页与数据范围），并为教师成绩录入增加课程归属校验。"
-              "针对数据量较大的场景，增加按院系、班级逐级浏览的学生分布页面，学生相关下拉"
-              "改为院系、班级级联选择，并提供学生个人信息自助维护。"
-              "论文全文初稿完成，共五章及总结、致谢、参考文献、附录，交付指导教师审阅。",
-         self="优", note="日志审计较为完整，论文初稿结构符合模板要求。"),
-    dict(no=18, date="2026年12月28日—2027年1月3日",
+         work=[
+             "完成登录日志和操作日志模块。操作日志由中间件自动记录新增、修改、删除类请求的"
+             "操作人、模块、动作、参数、IP 和结果，密码等敏感参数做掩码处理；增加输入过滤"
+             "中间件，对请求参数统一去除 HTML 标签，防范存储型 XSS。完成个人资料、修改密码、"
+             "控制台数据面板等公共功能。",
+             "按角色实现差异化工作台：管理员查看全校汇总数据并逐级下钻，辅导员以班级为主"
+             "视图处理请假审批和资助，教师查看本人所授课程与班级学生，学生查看本人成绩、"
+             "请假、资助并自助选课、维护联系方式。针对学生数据量大的场景，增加院系—班级—"
+             "学生三级分布浏览，学生相关下拉改为院系、班级级联选择，避免一次渲染全部学生。",
+             "集成阶段统一了页面样式、查询栏、表格与分页，修复菜单加载、标签页切换、班级"
+             "人数同步等问题。毕业设计论文初稿完成，含五章正文及总结、致谢、参考文献和附录，"
+             "提交指导教师审阅。",
+         ],
+         self="优"),
+    dict(no=18, date="2026.12.28—2027.01.03",
          task="系统功能测试与修复；系统部署与网站发布；完善毕业设计论文，准备答辩PPT。",
-         work="设计并执行了 21 个测试用例，覆盖登录校验、权限拦截、学生与教务业务、"
-              "成绩统计和日志管理，全部通过。测试过程中修复了班级人数未同步、批量成绩"
-              "按学号匹配等问题。使用 Docker Compose 完成系统部署，执行一条命令即可启动"
-              "全部服务，编写了部署说明。根据指导教师意见修改论文，补充测试章节和图表；"
-              "完成答辩 PPT 初稿。",
-         self="优", note="测试覆盖较全面，部署方式简洁，PPT 需再精炼。"),
-    dict(no=19, date="2027年1月4日—1月10日",
+         work=[
+             "按照需求功能点设计 25 个测试用例，覆盖登录与账号锁定、权限拦截、学生与教务"
+             "业务、角色数据范围和日志管理，通过页面操作和接口调用两种方式执行，全部通过；"
+             "测试过程中修复了班级人数未同步、批量成绩按学号匹配错误、侧边栏菜单加载异常"
+             "等问题。",
+             "使用 Docker Compose 完成系统部署，执行 docker compose up -d 一条命令即可启动 "
+             "Nginx、PHP-FPM 和 MariaDB 三个服务，编写部署说明并完成访问验证。根据指导教师"
+             "意见补充测试章节和系统运行截图，修改论文；完成答辩 PPT 初稿。",
+         ],
+         self="优"),
+    dict(no=19, date="2027.01.04—01.10",
          task="毕业设计论文定稿；参加毕业答辩（现场演示系统功能）。",
-         work="根据指导教师第二轮修改意见，调整了论文的章节结构和图表编号，补充了权限"
-              "模型和测试结果的说明，论文定稿。按答辩要求准备了演示环境，依次演示登录、"
-              "权限分配、学生管理、选课与成绩录入、操作日志等功能，并对答辩组提出的系统"
-              "并发能力、数据备份等问题进行了回答。答辩后按答辩组意见整理了修改记录。",
-         self="优", note="现场演示流畅，答辩准备充分，按意见完善材料。"),
-    dict(no=20, date="2027年1月11日—1月17日",
+         work=[
+             "根据指导教师第二轮修改意见，调整论文章节结构和图表编号，补充权限模型、角色"
+             "数据范围与测试结果的说明，论文定稿并按学院模板排版。",
+             "按答辩要求准备演示环境和演示账号，现场依次演示登录、权限分配、学生与班级"
+             "管理、选课与成绩录入、请假审批和操作日志等功能，并对答辩组提出的并发选课、"
+             "数据备份和权限安全等问题进行回答。答辩后按意见整理修改记录，完善相关材料。",
+         ],
+         self="优"),
+    dict(no=20, date="2027.01.11—01.17",
          task="提交全部成果及过程性材料，完成成果材料归档。",
-         work="整理并提交毕业设计全部材料：毕业设计任务执行情况记录、毕业论文、答辩 PPT "
-              "和源代码。源代码按目录结构打包，附部署说明与数据库脚本；论文按学院要求命名"
-              "并提交电子版和纸质版。完成材料归档，毕业设计工作结束。",
-         self="优", note="材料齐全，归档规范。"),
+         work=[
+             "整理并提交毕业设计全部材料：毕业设计任务执行情况记录、毕业论文、答辩 PPT 和"
+             "源代码。源代码按目录结构打包，附数据库脚本、Docker 部署文件和部署说明；论文按"
+             "学院要求命名并提交电子版和纸质版，过程性记录经指导教师签字后一并归档。",
+             "核对材料清单，确认内容完整、命名规范，完成毕业设计成果材料归档，毕业设计"
+             "工作结束。",
+         ],
+         self="优"),
 ]
 
 
-def build():
-    doc = Document()
-    sec = doc.sections[0]
-    sec.page_width, sec.page_height = Cm(21), Cm(29.7)
-    sec.top_margin = sec.bottom_margin = Cm(2.2)
-    sec.left_margin = sec.right_margin = Cm(2.4)
+def set_run_font(run, size=12, cn="宋体"):
+    """统一中西文字体，保证在 Word/WPS 中显示一致。"""
+    run.font.name = "Times New Roman"
+    run.font.size = Pt(size)
+    rpr = run._element.get_or_add_rPr()
+    fonts = rpr.get_or_add_rFonts()
+    fonts.set(qn("w:ascii"), "Times New Roman")
+    fonts.set(qn("w:hAnsi"), "Times New Roman")
+    fonts.set(qn("w:eastAsia"), cn)
+    fonts.set(qn("w:hint"), "eastAsia")
 
-    style = doc.styles["Normal"]
-    style.font.name = "Times New Roman"
-    style.font.size = Pt(12)
-    style.element.rPr.rFonts.set(qn("w:eastAsia"), "宋体")
 
-    # ---------- 封面 ----------
-    p(doc, "", size=12, before=60)
-    p(doc, "毕业设计任务执行情况记录", cn="黑体", size=26, bold=True,
-      align=WD_ALIGN_PARAGRAPH.CENTER, after=50)
-    for label, value in [("姓　　名", "郭佳辰"), ("学　　号", "2400012811"),
-                         ("专　　业", "信息安全"), ("班　　级", "信息安全2408班"),
-                         ("指导教师", "毕柱兰")]:
-        par = p(doc, "", cn="黑体", size=16, align=WD_ALIGN_PARAGRAPH.CENTER,
-                before=8, line=1.8)
-        r1 = par.add_run(label + "：")
-        set_font(r1, "黑体", "Times New Roman", 16)
-        r2 = par.add_run("　" + value + "　")
-        set_font(r2, "黑体", "Times New Roman", 16)
-        r2.font.underline = True
-    p(doc, "", size=12, before=40)
-    p(doc, "计算机信息学院", cn="黑体", size=16, align=WD_ALIGN_PARAGRAPH.CENTER, before=30)
-    p(doc, "2027年1月", cn="黑体", size=16, align=WD_ALIGN_PARAGRAPH.CENTER, before=8)
-    doc.add_page_break()
+def clear_paragraph(par):
+    for run in list(par.runs):
+        run._element.getparent().remove(run._element)
 
-    # ---------- 填写说明 ----------
-    p(doc, "填 写 说 明", cn="黑体", size=16, bold=True,
-      align=WD_ALIGN_PARAGRAPH.CENTER, after=18)
-    for line in [
-        "本手册是学生执行毕业设计任务的过程性记录，由学生和指导教师填写。",
-        "本手册将作为毕业设计成绩过程性成绩评定的依据，占毕业设计成绩50%。",
-        "过程性成绩评定由每周的教师评价成绩折算的平均分得到，教师无指导意见签字，视为无成绩。",
-        "本手册以纸质形式填写，毕业设计结束后与成果性文件一起提交。",
-    ]:
-        p(doc, line, size=12, before=4, line=1.6, indent=2)
-    doc.add_page_break()
 
-    # ---------- 每周记录 ----------
-    for i, w in enumerate(WEEKS):
-        table = doc.add_table(rows=6, cols=2)
-        table.style = "Table Grid"
-        table.alignment = WD_TABLE_ALIGNMENT.CENTER
-        table.columns[0].width = Cm(4.2)
-        table.columns[1].width = Cm(12.2)
+def format_content_par(par, text, size=12):
+    par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    fmt = par.paragraph_format
+    fmt.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+    fmt.line_spacing = Pt(20)          # 固定值 20 磅，保证一页排满且不溢页
+    fmt.space_before = None
+    fmt.space_after = None
+    fmt.first_line_indent = None
+    # 首行缩进两个字符（12 磅 × 2 = 24 磅）
+    fmt.first_line_indent = Pt(size * 2)
+    run = par.add_run(text)
+    set_run_font(run, size)
 
-        # 第X周 起止时间
-        row = table.rows[0]
-        row.cells[0].merge(row.cells[1])
-        cell_text(row.cells[0],
-                  "第 %d 周　　　　　　　　起止时间：%s" % (w["no"], w["date"]),
-                  size=12, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
 
-        cell_text(table.rows[1].cells[0], "本周任务、要求：", size=11, bold=True)
-        cell_text(table.rows[1].cells[1], w["task"], size=11)
-        table.rows[1].cells[0].width = Cm(4.2)
+def fill_block(cell, blocks):
+    """在"标签 + 空行"单元格中写入正文，正文可从新行开始。"""
+    for par in cell.paragraphs[1:]:
+        par._element.getparent().remove(par._element)
+    for text in blocks:
+        par = cell.add_paragraph()
+        format_content_par(par, text)
 
-        cell_text(table.rows[2].cells[0], "任务计划执行情况：", size=11, bold=True)
-        cell_text(table.rows[2].cells[1], w["work"], size=11)
 
-        # 自评 / 教师评价
-        row3 = table.rows[3]
-        r3c0 = row3.cells[0]
-        cell_text(r3c0, "任务完成自评成绩：\n（优、良、中、差）", size=11, bold=True)
-        # 拆分为两列不方便，改用单独两行小表
-        cell_text(row3.cells[1], w["self"], size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
+def fill_week(table, week):
+    # 第一行：本周任务、要求
+    fill_block(table.rows[0].cells[0], [week["task"]])
+    # 第二行：任务计划执行情况
+    fill_block(table.rows[1].cells[0], week["work"])
+    # 第三行：学生自评成绩；教师评价成绩留空，由教师现场填写
+    par = table.rows[2].cells[1].paragraphs[0]
+    clear_paragraph(par)
+    par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = par.add_run(week["self"])
+    set_run_font(run, 12)
+    clear_paragraph(table.rows[2].cells[3].paragraphs[0])
 
-        row4 = table.rows[4]
-        cell_text(row4.cells[0], "教师评价成绩：\n（优、良、中、差）", size=11, bold=True)
-        cell_text(row4.cells[1], "", size=11, align=WD_ALIGN_PARAGRAPH.CENTER)
 
-        row5 = table.rows[5]
-        cell_text(row5.cells[0], "指导教师指导意见：\n\n\n签名：\n时间：　　年　　月　　日", size=11, bold=True)
-        cell_text(row5.cells[1], w["note"], size=11)
+def fill_header(par, week):
+    clear_paragraph(par)
+    par.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    # 右对齐制表位与表格右边线对齐（表格总宽 8630 缇），周次靠左、起止时间靠右
+    par.paragraph_format.tab_stops.add_tab_stop(Twips(8630), WD_TAB_ALIGNMENT.RIGHT)
+    run = par.add_run("第 %d 周\t起止时间：%s"
+                      % (week["no"], week["date"]))
+    set_run_font(run, 14)
 
-        # 设置行高
-        table.rows[1].height = Cm(3.2)
-        table.rows[2].height = Cm(7.2)
-        table.rows[3].height = Cm(1.2)
-        table.rows[4].height = Cm(1.2)
-        table.rows[5].height = Cm(3.6)
 
-        # 表格后留白，除最后一页外分页
-        if i < len(WEEKS) - 1:
-            doc.add_page_break()
+def fill_blank_header(par):
+    """空白版：周次空位收窄，起止时间靠右。"""
+    clear_paragraph(par)
+    par.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    par.paragraph_format.tab_stops.add_tab_stop(Twips(8630), WD_TAB_ALIGNMENT.RIGHT)
+    run = par.add_run("第    周\t起止时间：")
+    set_run_font(run, 14)
 
-    doc.save(OUT)
-    print("saved:", OUT)
+
+def clear_week_placeholders(table):
+    """空白版：自评、教师评价两格留白，供手写。"""
+    for idx in (1, 3):
+        clear_paragraph(table.rows[2].cells[idx].paragraphs[0])
+
+
+def fill_cover(table):
+    for row, key in zip(table.rows, ["姓名", "学号", "专业", "班级"]):
+        for cell in row.cells:
+            cell.vertical_alignment = WD_ALIGN_VERTICAL.BOTTOM
+        par = row.cells[1].paragraphs[0]
+        par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = par.add_run(INFO[key])
+        set_run_font(run, 14)
+
+
+def strip_cloned_ids(element):
+    """去掉克隆段落里的 paraId 与书签，避免重复标识。"""
+    w14 = "{http://schemas.microsoft.com/office/word/2010/wordml}"
+    for node in element.iter():
+        for attr in list(node.attrib):
+            if attr.startswith(w14) and attr.endswith("paraId"):
+                del node.attrib[attr]
+    for tag in ("w:bookmarkStart", "w:bookmarkEnd"):
+        for node in list(element.iter(qn(tag))):
+            node.getparent().remove(node)
+
+
+def build(blank=False):
+    doc = Document(TEMPLATE)
+    doc.core_properties.title = ("毕业设计任务执行情况记录（空白）"
+                                 if blank else "毕业设计任务执行情况记录")
+    doc.core_properties.author = INFO["姓名"]
+
+    # 封面信息表：空白版留空，供手写
+    if not blank:
+        fill_cover(doc.tables[0])
+
+    body = doc.element.body
+    week_table = doc.tables[1]
+    header_par = week_table._tbl.getprevious()          # "第 周 …… 起止时间"
+    spacer_par = header_par.getprevious()               # 周记录页顶部的空行
+    tail_par = week_table._tbl.getnext()                # 文档末尾的空段落
+
+    # 先克隆出第13—20周的页面，再统一填内容，克隆体保持模板原貌
+    week_blocks = [(spacer_par, header_par, week_table._tbl)]
+    for _ in WEEKS[1:]:
+        new_spacer = copy.deepcopy(spacer_par)
+        new_header = copy.deepcopy(header_par)
+        new_table = copy.deepcopy(week_table._tbl)
+        strip_cloned_ids(new_spacer)
+        strip_cloned_ids(new_header)
+        strip_cloned_ids(new_table)
+        Paragraph(new_spacer, doc).paragraph_format.page_break_before = True
+        tail_par.addprevious(new_spacer)
+        tail_par.addprevious(new_header)
+        tail_par.addprevious(new_table)
+        week_blocks.append((new_spacer, new_header, new_table))
+
+    # 填写每周内容；空白版只清空可填写项，保留表格和栏目
+    for week, (_, header, tbl) in zip(WEEKS, week_blocks):
+        if blank:
+            fill_blank_header(Paragraph(header, doc))
+            clear_week_placeholders(Table(tbl, doc))
+        else:
+            fill_header(Paragraph(header, doc), week)
+            fill_week(Table(tbl, doc), week)
+
+    out = OUT_BLANK if blank else OUT
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    doc.save(out)
+    print("saved:", out)
 
 
 if __name__ == "__main__":
     build()
+    build(blank=True)

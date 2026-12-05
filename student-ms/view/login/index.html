@@ -4,8 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <title>{$title}</title>
+    <script>
+        // 会话过期时登录页可能被加载进后台 iframe，强制跳出框架，避免残留后台顶栏
+        try {
+            if (window.top !== window.self) {
+                window.top.location.replace('/login');
+            }
+        } catch (e) {}
+    </script>
     <link rel="stylesheet" href="/static/layui/css/layui.css">
-    <link rel="stylesheet" href="/static/layui/admin.css?v=20261130">
+    <link rel="stylesheet" href="/static/layui/admin.css?v=20261204">
 </head>
 <body class="login-body">
 <div class="login-wrap">
@@ -15,35 +23,190 @@
     </div>
 
     <div class="login-main">
-        <div class="login-card">
-            <h1>用户登录</h1>
-            <p class="hint">请输入账号和密码进入系统</p>
+        <div class="login-stage">
+            <figure class="login-visual" aria-hidden="true">
+                <svg class="campus-art" viewBox="0 0 760 460" role="img" aria-label="校园主楼线描图">
+                    <defs>
+                        <style>
+                            .art-main { stroke: #1A1A1A; stroke-opacity: .76; stroke-width: 1.5; fill: none; }
+                            .art-fine { stroke: #1A1A1A; stroke-opacity: .4; stroke-width: 1; fill: none; }
+                            .art-faint { stroke: #1A1A1A; stroke-opacity: .2; stroke-width: 1; fill: none; }
+                            .art-accent { stroke: #2F5D50; stroke-opacity: .9; stroke-width: 1.5; fill: none; }
+                        </style>
+                        <g id="win-u">
+                            <path d="M0 0 Q8 -14 16 0 V34 H0 Z"/>
+                            <path d="M8 -6 V34"/>
+                            <path d="M0 12 H16"/>
+                            <path d="M-2 37 H18"/>
+                        </g>
+                        <g id="win-l">
+                            <path d="M0 0 Q8 -14 16 0 V40 H0 Z"/>
+                            <path d="M8 -6 V40"/>
+                            <path d="M0 14 H16"/>
+                            <path d="M0 28 H16"/>
+                            <path d="M-2 43 H18"/>
+                        </g>
+                        <g id="col">
+                            <path d="M0 0 V94 M7 0 V94"/>
+                            <path d="M-3 0 H10"/>
+                            <path d="M-3 94 H10"/>
+                            <path d="M-5 98 H12"/>
+                        </g>
+                        <g id="tree">
+                            <path class="art-fine" d="M12 300 C4 276 14 250 34 238 C42 218 66 212 82 224 C100 226 112 242 108 260 C118 276 110 294 92 302 C86 318 68 324 52 316 C34 322 18 314 12 300 Z"/>
+                            <g class="art-main">
+                                <path d="M50 406 C48 376 52 352 48 324"/>
+                                <path d="M50 366 C42 356 34 350 26 346"/>
+                                <path d="M50 342 C58 332 66 326 76 322"/>
+                            </g>
+                            <g class="art-faint">
+                                <path d="M34 300 C40 282 48 270 60 260"/>
+                                <path d="M82 306 C82 288 88 276 98 268"/>
+                                <path d="M54 324 C58 308 64 296 72 286"/>
+                            </g>
+                        </g>
+                    </defs>
 
-            <form class="layui-form" id="loginForm" lay-filter="loginForm">
-                <div class="layui-form-item">
-                    <div class="field">
-                        <i class="layui-icon layui-icon-username"></i>
-                        <input type="text" name="username" id="username" placeholder="登录账号"
-                               autocomplete="off" class="layui-input" lay-verify="required" lay-required
-                               maxlength="30">
-                    </div>
-                </div>
-                <div class="layui-form-item">
-                    <div class="field">
-                        <i class="layui-icon layui-icon-password"></i>
-                        <input type="password" name="password" id="password" placeholder="登录密码"
-                               autocomplete="off" class="layui-input" lay-verify="required" lay-required
-                               maxlength="32">
-                    </div>
-                </div>
-                <div class="layui-form-item" style="margin-bottom:8px;">
-                    <button class="layui-btn" lay-submit lay-filter="doLogin">登 录</button>
-                </div>
-            </form>
+                    <!-- 天空 -->
+                    <g class="art-fine">
+                        <circle cx="618" cy="92" r="24"/>
+                        <path d="M196 116 c5 -6 10 -6 14 0 c5 -6 10 -6 14 0"/>
+                        <path d="M238 98 c4 -5 8 -5 11 0 c4 -5 8 -5 11 0"/>
+                        <path d="M272 122 c4 -5 8 -5 11 0 c4 -5 8 -5 11 0"/>
+                    </g>
 
-            <div class="login-tip">
-                管理员 <b>admin / admin123</b>　　辅导员 <b>counselor / counselor123</b><br>
-                教　师 <b>teacher / teacher123</b>　　学　生 <b>2400012811 / student123</b>
+                    <!-- 地面 -->
+                    <path class="art-fine" d="M16 406 H744"/>
+                    <path class="art-faint" d="M16 411 H744"/>
+
+                    <!-- 建筑 -->
+                    <g class="art-main">
+                        <!-- 两翼 -->
+                        <path d="M130 270 V402 M300 270 V402"/>
+                        <path d="M460 270 V402 M630 270 V402"/>
+                        <path d="M130 270 L162 244 H268 L300 270"/>
+                        <path d="M460 270 L492 244 H598 L630 270"/>
+                        <path d="M130 278 H300 M460 278 H630"/>
+                        <path d="M196 244 V228 H204 V244"/>
+                        <path d="M556 244 V228 H564 V244"/>
+                        <!-- 中央楼体与山花 -->
+                        <path d="M300 284 V402 M460 284 V402"/>
+                        <path d="M296 284 H464 M296 300 H464"/>
+                        <path d="M288 284 L380 238 L472 284"/>
+                        <path d="M298 284 L380 244 L462 284"/>
+                        <path d="M280 284 H480"/>
+                        <!-- 塔楼 -->
+                        <path d="M358 249 V150 M402 249 V150"/>
+                        <path d="M352 150 H408"/>
+                        <path d="M346 150 L380 124 L414 150"/>
+                        <path d="M354 150 L380 130 L406 150"/>
+                        <path d="M380 124 V100"/>
+                        <!-- 门与台阶 -->
+                        <path d="M366 402 V360 Q366 346 380 346 Q394 346 394 360 V402"/>
+                        <path d="M330 402 H430"/>
+                    </g>
+
+                    <g class="art-fine">
+                        <!-- 柱廊 -->
+                        <use href="#col" x="314" y="300"/>
+                        <use href="#col" x="346" y="300"/>
+                        <use href="#col" x="407" y="300"/>
+                        <use href="#col" x="439" y="300"/>
+                        <!-- 檐部齿饰 -->
+                        <path d="M304 284 V294 M316 284 V294 M328 284 V294 M340 284 V294 M352 284 V294 M364 284 V294 M376 284 V294 M388 284 V294 M400 284 V294 M412 284 V294 M424 284 V294 M436 284 V294 M448 284 V294 M456 284 V294"/>
+                        <!-- 山花圆窗 -->
+                        <circle cx="380" cy="266" r="7"/>
+                        <!-- 塔楼细部 -->
+                        <path d="M366 154 V238 M394 154 V238"/>
+                        <path d="M352 154 H408"/>
+                        <!-- 门细部 -->
+                        <path d="M380 346 V402"/>
+                        <path d="M370 366 H378 V392 H370 Z"/>
+                        <path d="M382 366 H390 V392 H382 Z"/>
+                        <path d="M368 356 Q380 346 392 356"/>
+                        <!-- 窗户 -->
+                        <use href="#win-u" x="150" y="290"/>
+                        <use href="#win-u" x="180" y="290"/>
+                        <use href="#win-u" x="210" y="290"/>
+                        <use href="#win-u" x="240" y="290"/>
+                        <use href="#win-u" x="270" y="290"/>
+                        <use href="#win-u" x="474" y="290"/>
+                        <use href="#win-u" x="504" y="290"/>
+                        <use href="#win-u" x="534" y="290"/>
+                        <use href="#win-u" x="564" y="290"/>
+                        <use href="#win-u" x="594" y="290"/>
+                        <use href="#win-l" x="150" y="340"/>
+                        <use href="#win-l" x="180" y="340"/>
+                        <use href="#win-l" x="210" y="340"/>
+                        <use href="#win-l" x="240" y="340"/>
+                        <use href="#win-l" x="270" y="340"/>
+                        <use href="#win-l" x="474" y="340"/>
+                        <use href="#win-l" x="504" y="340"/>
+                        <use href="#win-l" x="534" y="340"/>
+                        <use href="#win-l" x="564" y="340"/>
+                        <use href="#win-l" x="594" y="340"/>
+                        <!-- 台基与踏步 -->
+                        <path d="M130 388 H300 M460 388 H630"/>
+                        <path d="M322 409 H438"/>
+                        <path d="M314 416 H446"/>
+                    </g>
+
+                    <!-- 塔尖旗帜 -->
+                    <path class="art-accent" d="M380 100 V82 M380 84 L402 89 L380 94 Z"/>
+
+                    <!-- 钟面 -->
+                    <circle class="art-main" cx="380" cy="190" r="16"/>
+                    <circle class="art-fine" cx="380" cy="190" r="12"/>
+                    <path class="art-accent" d="M380 190 V178 M380 190 L389 195"/>
+
+                    <!-- 树木与点景 -->
+                    <use href="#tree"/>
+                    <use href="#tree" transform="translate(760 0) scale(-1 1)"/>
+                    <g class="art-faint">
+                        <path d="M34 406 l-2 -6 M40 406 l2 -5 M104 406 l-2 -6 M108 406 l2 -5 M118 406 l-2 -4"/>
+                        <path d="M642 406 l-2 -6 M648 406 l2 -5 M714 406 l-2 -6 M720 406 l2 -5"/>
+                        <path d="M352 416 C338 434 322 446 302 460"/>
+                        <path d="M408 416 C422 434 438 446 458 460"/>
+                    </g>
+                </svg>
+                <figcaption>
+                    <span class="cap-no">Fig. 01</span>
+                    <span class="cap-rule"></span>
+                    <span class="cap-cn">校园主楼</span>
+                    <span class="cap-en">Main Building</span>
+                </figcaption>
+            </figure>
+
+            <div class="login-card">
+                <h1>用户登录</h1>
+                <p class="hint">请输入账号和密码进入系统</p>
+
+                <form class="layui-form" id="loginForm" lay-filter="loginForm">
+                    <div class="layui-form-item">
+                        <div class="field">
+                            <i class="layui-icon layui-icon-username"></i>
+                            <input type="text" name="username" id="username" placeholder="登录账号"
+                                   autocomplete="off" class="layui-input" lay-verify="required" lay-required
+                                   maxlength="30">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="field">
+                            <i class="layui-icon layui-icon-password"></i>
+                            <input type="password" name="password" id="password" placeholder="登录密码"
+                                   autocomplete="off" class="layui-input" lay-verify="required" lay-required
+                                   maxlength="32">
+                        </div>
+                    </div>
+                    <div class="layui-form-item" style="margin-bottom:8px;">
+                        <button class="layui-btn" lay-submit lay-filter="doLogin">登 录</button>
+                    </div>
+                </form>
+
+                <div class="login-tip">
+                    管理员 <b>admin / admin123</b>　　辅导员 <b>counselor / counselor123</b><br>
+                    教　师 <b>teacher / teacher123</b>　　学　生 <b>2400012811 / student123</b>
+                </div>
             </div>
         </div>
     </div>
